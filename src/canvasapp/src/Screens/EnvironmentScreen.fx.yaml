@@ -1,0 +1,646 @@
+EnvironmentScreen As Screen:
+    OnVisible: |-
+        =Set(varLoadingEnvironments, true);
+        ClearCollect(
+            colEnvironments,
+            SortByColumns(gov_environmentcapacities, "gov_environmentname", SortOrder.Ascending)
+        );
+        Set(varLoadingEnvironments, false);
+        Set(varEnvSearchText, "");
+        Set(varEnvTypeFilter, Blank())
+    Fill: =RGBA(245, 245, 245, 1)
+
+    # ============================================================
+    # MAIN LAYOUT CONTAINER
+    # ============================================================
+    conEnvironmentMain As LayoutContainer:
+        LayoutDirection: =LayoutDirection.Horizontal
+        X: =0
+        Y: =0
+        Width: =Parent.Width
+        Height: =Parent.Height
+
+        # --------------------------------------------------------
+        # SIDEBAR NAVIGATION (shared dark navy sidebar)
+        # --------------------------------------------------------
+        conEnvSidebar As LayoutContainer:
+            Fill: =RGBA(27, 42, 74, 1)
+            Width: =68
+            LayoutDirection: =LayoutDirection.Vertical
+            PaddingTop: =16
+            AlignInContainer: =AlignInContainer.Stretch
+
+            icoEnvHome As Classic/Icon:
+                Icon: =Icon.Home
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(DashboardScreen, ScreenTransition.Fade)
+                Tooltip: ="Dashboard"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvAgents As Classic/Icon:
+                Icon: =Icon.People
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+                Tooltip: ="Agent Inventory"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvEnvironments As Classic/Icon:
+                Icon: =Icon.Globe
+                Width: =44
+                Height: =44
+                Color: =RGBA(0, 120, 212, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                Tooltip: ="Environments"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvCredits As Classic/Icon:
+                Icon: =Icon.LineChart
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(CreditAnalyticsScreen, ScreenTransition.Fade)
+                Tooltip: ="Credit Analytics"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvCompliance As Classic/Icon:
+                Icon: =Icon.Shield
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(ComplianceCenterScreen, ScreenTransition.Fade)
+                Tooltip: ="Compliance"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvAlerts As Classic/Icon:
+                Icon: =Icon.Bell
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+                Tooltip: ="Alerts"
+                AlignInContainer: =AlignInContainer.Center
+
+            icoEnvSettings As Classic/Icon:
+                Icon: =Icon.Settings
+                Width: =44
+                Height: =44
+                Color: =RGBA(255, 255, 255, 1)
+                PaddingTop: =10
+                PaddingBottom: =10
+                OnSelect: =Navigate(SettingsScreen, ScreenTransition.Fade)
+                Tooltip: ="Settings"
+                Visible: =varIsAdmin
+                AlignInContainer: =AlignInContainer.Center
+
+        # --------------------------------------------------------
+        # CONTENT AREA
+        # --------------------------------------------------------
+        conEnvContent As LayoutContainer:
+            LayoutDirection: =LayoutDirection.Vertical
+            Fill: =RGBA(245, 245, 245, 1)
+            PaddingLeft: =24
+            PaddingRight: =24
+            PaddingTop: =20
+            PaddingBottom: =20
+            AlignInContainer: =AlignInContainer.Stretch
+
+            # ====================================================
+            # HEADER ROW
+            # ====================================================
+            conEnvHeader As LayoutContainer:
+                LayoutDirection: =LayoutDirection.Horizontal
+                Height: =56
+                PaddingBottom: =12
+                AlignInContainer: =AlignInContainer.SetByContainer
+
+                lblEnvTitle As Label:
+                    Text: ="Environments"
+                    Size: =24
+                    FontWeight: =FontWeight.Bold
+                    Color: =RGBA(27, 42, 74, 1)
+                    Width: =250
+                    AlignInContainer: =AlignInContainer.Start
+
+                # Search Box
+                txtEnvSearch As Classic/TextInput:
+                    HintText: ="Search environments..."
+                    Default: =""
+                    Width: =280
+                    Height: =40
+                    BorderColor: =RGBA(210, 210, 210, 1)
+                    BorderThickness: =1
+                    RadiusTopLeft: =6
+                    RadiusTopRight: =6
+                    RadiusBottomLeft: =6
+                    RadiusBottomRight: =6
+                    PaddingLeft: =36
+                    Fill: =RGBA(255, 255, 255, 1)
+                    OnChange: =Set(varEnvSearchText, Self.Text)
+                    AlignInContainer: =AlignInContainer.Center
+
+                icoEnvSearch As Classic/Icon:
+                    Icon: =Icon.Search
+                    Width: =20
+                    Height: =20
+                    Color: =RGBA(120, 120, 120, 1)
+                    X: =txtEnvSearch.X + 10
+                    Y: =txtEnvSearch.Y + 10
+
+                # Environment Type Filter Dropdown
+                drpEnvTypeFilter As Classic/DropDown:
+                    Items: =["All Types", "Production", "Sandbox", "Developer", "Default", "Teams"]
+                    Default: ="All Types"
+                    Width: =180
+                    Height: =40
+                    BorderColor: =RGBA(210, 210, 210, 1)
+                    BorderThickness: =1
+                    RadiusTopLeft: =6
+                    RadiusTopRight: =6
+                    RadiusBottomLeft: =6
+                    RadiusBottomRight: =6
+                    Fill: =RGBA(255, 255, 255, 1)
+                    OnChange: |-
+                        =Set(
+                            varEnvTypeFilter,
+                            If(Self.Selected.Value = "All Types", Blank(), Self.Selected.Value)
+                        )
+                    AlignInContainer: =AlignInContainer.Center
+
+                # Environment Count Badge
+                lblEnvCount As Label:
+                    Text: =CountRows(colEnvironments) & " environments"
+                    Size: =13
+                    Color: =RGBA(100, 100, 100, 1)
+                    Width: =140
+                    AlignInContainer: =AlignInContainer.Center
+
+            # ====================================================
+            # SUMMARY STATS BAR
+            # ====================================================
+            conEnvSummaryBar As LayoutContainer:
+                LayoutDirection: =LayoutDirection.Horizontal
+                Height: =72
+                PaddingBottom: =16
+                Gap: =12
+                AlignInContainer: =AlignInContainer.SetByContainer
+
+                conEnvStatTotal As LayoutContainer:
+                    LayoutDirection: =LayoutDirection.Vertical
+                    Fill: =RGBA(255, 255, 255, 1)
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    PaddingLeft: =16
+                    PaddingTop: =10
+                    AlignInContainer: =AlignInContainer.Stretch
+
+                    lblStatTotalLabel As Label:
+                        Text: ="Total"
+                        Size: =11
+                        Color: =RGBA(100, 100, 100, 1)
+                        Height: =20
+                    lblStatTotalValue As Label:
+                        Text: =CountRows(colEnvironments)
+                        Size: =22
+                        FontWeight: =FontWeight.Bold
+                        Color: =RGBA(27, 42, 74, 1)
+                        Height: =30
+
+                conEnvStatProduction As LayoutContainer:
+                    LayoutDirection: =LayoutDirection.Vertical
+                    Fill: =RGBA(255, 255, 255, 1)
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    PaddingLeft: =16
+                    PaddingTop: =10
+                    AlignInContainer: =AlignInContainer.Stretch
+
+                    lblStatProdLabel As Label:
+                        Text: ="Production"
+                        Size: =11
+                        Color: =RGBA(0, 120, 212, 1)
+                        Height: =20
+                    lblStatProdValue As Label:
+                        Text: =CountRows(Filter(colEnvironments, gov_capacitystatus = 'gov_capacitystatus (Environment Capacities)'.Production || Text(gov_environmentname) exactin "Production"))
+                        Size: =22
+                        FontWeight: =FontWeight.Bold
+                        Color: =RGBA(0, 120, 212, 1)
+                        Height: =30
+
+                conEnvStatManaged As LayoutContainer:
+                    LayoutDirection: =LayoutDirection.Vertical
+                    Fill: =RGBA(255, 255, 255, 1)
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    PaddingLeft: =16
+                    PaddingTop: =10
+                    AlignInContainer: =AlignInContainer.Stretch
+
+                    lblStatManagedLabel As Label:
+                        Text: ="Managed"
+                        Size: =11
+                        Color: =RGBA(16, 124, 16, 1)
+                        Height: =20
+                    lblStatManagedValue As Label:
+                        Text: =CountRows(Filter(colEnvironments, gov_ismanaged = true))
+                        Size: =22
+                        FontWeight: =FontWeight.Bold
+                        Color: =RGBA(16, 124, 16, 1)
+                        Height: =30
+
+                conEnvStatOverage As LayoutContainer:
+                    LayoutDirection: =LayoutDirection.Vertical
+                    Fill: =RGBA(255, 255, 255, 1)
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    PaddingLeft: =16
+                    PaddingTop: =10
+                    AlignInContainer: =AlignInContainer.Stretch
+
+                    lblStatOverageLabel As Label:
+                        Text: ="In Overage"
+                        Size: =11
+                        Color: =RGBA(209, 52, 56, 1)
+                        Height: =20
+                    lblStatOverageValue As Label:
+                        Text: =CountRows(Filter(colEnvironments, gov_capacitystatus = 'gov_capacitystatus (Environment Capacities)'.Overage))
+                        Size: =22
+                        FontWeight: =FontWeight.Bold
+                        Color: =RGBA(209, 52, 56, 1)
+                        Height: =30
+
+            # ====================================================
+            # LOADING SPINNER
+            # ====================================================
+            lblEnvLoading As Label:
+                Text: ="Loading environments..."
+                Visible: =varLoadingEnvironments
+                Size: =14
+                Color: =RGBA(100, 100, 100, 1)
+                Align: =Align.Center
+                Height: =40
+                AlignInContainer: =AlignInContainer.SetByContainer
+
+            # ====================================================
+            # EMPTY STATE
+            # ====================================================
+            conEnvEmptyState As LayoutContainer:
+                Visible: =!varLoadingEnvironments && CountRows(colEnvironments) = 0
+                LayoutDirection: =LayoutDirection.Vertical
+                Height: =260
+                AlignInContainer: =AlignInContainer.Center
+
+                icoEnvEmpty As Classic/Icon:
+                    Icon: =Icon.Globe
+                    Width: =64
+                    Height: =64
+                    Color: =RGBA(180, 180, 180, 1)
+                    AlignInContainer: =AlignInContainer.Center
+                lblEnvEmptyTitle As Label:
+                    Text: ="No Environments Found"
+                    Size: =18
+                    FontWeight: =FontWeight.Semibold
+                    Color: =RGBA(80, 80, 80, 1)
+                    Align: =Align.Center
+                    Height: =30
+                    AlignInContainer: =AlignInContainer.Center
+                lblEnvEmptyDesc As Label:
+                    Text: ="Run the environment sync flow to populate environment data, or check your filter settings."
+                    Size: =13
+                    Color: =RGBA(120, 120, 120, 1)
+                    Align: =Align.Center
+                    Height: =40
+                    AlignInContainer: =AlignInContainer.Center
+
+            # ====================================================
+            # ENVIRONMENT CARDS GALLERY
+            # ====================================================
+            galEnvironments As Gallery:
+                Items: |-
+                    =SortByColumns(
+                        Filter(
+                            colEnvironments,
+                            // Search filter
+                            IsBlank(varEnvSearchText)
+                                || StartsWith(gov_environmentname, varEnvSearchText)
+                                || varEnvSearchText in gov_environmentname,
+                            // Type filter
+                            IsBlank(varEnvTypeFilter)
+                                || Text(gov_capacitystatus) = varEnvTypeFilter
+                        ),
+                        "gov_environmentname",
+                        SortOrder.Ascending
+                    )
+                TemplateSize: =210
+                TemplatePadding: =8
+                WrapCount: =Max(1, RoundDown(Parent.Width / 420, 0))
+                Visible: =!varLoadingEnvironments && CountRows(colEnvironments) > 0
+                AlignInContainer: =AlignInContainer.Stretch
+                Layout: =Layout.Vertical
+
+                # ------------------------------------------------
+                # ENVIRONMENT CARD
+                # ------------------------------------------------
+                conEnvCard As LayoutContainer:
+                    LayoutDirection: =LayoutDirection.Vertical
+                    Fill: =RGBA(255, 255, 255, 1)
+                    RadiusTopLeft: =10
+                    RadiusTopRight: =10
+                    RadiusBottomLeft: =10
+                    RadiusBottomRight: =10
+                    PaddingLeft: =16
+                    PaddingRight: =16
+                    PaddingTop: =14
+                    PaddingBottom: =14
+                    DropShadow: =DropShadow.Light
+                    Width: =Parent.TemplateWidth
+                    Height: =Parent.TemplateHeight
+
+                    # ---- Row 1: Name + Type Badge ----
+                    conEnvCardHeader As LayoutContainer:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        Height: =32
+
+                        lblEnvCardName As Label:
+                            Text: =ThisItem.gov_environmentname
+                            Size: =15
+                            FontWeight: =FontWeight.Bold
+                            Color: =RGBA(27, 42, 74, 1)
+                            AlignInContainer: =AlignInContainer.Stretch
+
+                        # Environment Type Badge
+                        lblEnvTypeBadge As Label:
+                            Text: |-
+                                =Switch(
+                                    ThisItem.gov_capacitystatus,
+                                    'gov_capacitystatus (Environment Capacities)'.'Within Capacity', "Production",
+                                    "Unknown"
+                                )
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Color: =RGBA(255, 255, 255, 1)
+                            Fill: |-
+                                =Switch(
+                                    ThisItem.gov_capacitystatus,
+                                    'gov_capacitystatus (Environment Capacities)'.'Within Capacity', RGBA(0, 120, 212, 1),
+                                    'gov_capacitystatus (Environment Capacities)'.'Near Limit', RGBA(255, 185, 0, 1),
+                                    'gov_capacitystatus (Environment Capacities)'.Overage, RGBA(209, 52, 56, 1),
+                                    RGBA(160, 160, 160, 1)
+                                )
+                            Width: =80
+                            Height: =24
+                            RadiusTopLeft: =12
+                            RadiusTopRight: =12
+                            RadiusBottomLeft: =12
+                            RadiusBottomRight: =12
+                            Align: =Align.Center
+                            AlignInContainer: =AlignInContainer.Center
+
+                        # Managed Badge
+                        lblEnvManagedBadge As Label:
+                            Text: ="Managed"
+                            Visible: =ThisItem.gov_ismanaged
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Color: =RGBA(16, 124, 16, 1)
+                            Fill: =RGBA(223, 246, 221, 1)
+                            Width: =70
+                            Height: =24
+                            RadiusTopLeft: =12
+                            RadiusTopRight: =12
+                            RadiusBottomLeft: =12
+                            RadiusBottomRight: =12
+                            Align: =Align.Center
+                            AlignInContainer: =AlignInContainer.Center
+
+                    # ---- Row 2: Capacity Gauge ----
+                    conEnvCapacityGauge As LayoutContainer:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        Height: =80
+                        PaddingTop: =8
+                        PaddingBottom: =8
+
+                        # Capacity Gauge - Circular Progress Visualization
+                        # Background circle (track)
+                        crcGaugeTrack As Classic/Circle:
+                            Width: =64
+                            Height: =64
+                            Fill: =RGBA(235, 235, 235, 1)
+                            BorderColor: =RGBA(220, 220, 220, 1)
+                            BorderThickness: =0
+                            AlignInContainer: =AlignInContainer.Center
+
+                        # Progress circle overlay (sized proportionally)
+                        crcGaugeProgress As Classic/Circle:
+                            Width: |-
+                                =With(
+                                    {
+                                        pct: If(
+                                            ThisItem.gov_allocatedcredits > 0,
+                                            ThisItem.gov_consumedcreditsmtd / ThisItem.gov_allocatedcredits * 100,
+                                            0
+                                        )
+                                    },
+                                    Min(64, 64 * pct / 100)
+                                )
+                            Height: =Self.Width
+                            Fill: |-
+                                =With(
+                                    {
+                                        pct: If(
+                                            ThisItem.gov_allocatedcredits > 0,
+                                            ThisItem.gov_consumedcreditsmtd / ThisItem.gov_allocatedcredits * 100,
+                                            0
+                                        )
+                                    },
+                                    If(
+                                        pct < 80, RGBA(16, 124, 16, 1),
+                                        pct <= 100, RGBA(255, 185, 0, 1),
+                                        RGBA(209, 52, 56, 1)
+                                    )
+                                )
+                            BorderThickness: =0
+                            AlignInContainer: =AlignInContainer.Center
+
+                        # Inner circle (white center to create donut effect)
+                        crcGaugeCenter As Classic/Circle:
+                            Width: =40
+                            Height: =40
+                            Fill: =RGBA(255, 255, 255, 1)
+                            BorderThickness: =0
+                            AlignInContainer: =AlignInContainer.Center
+
+                        # Percentage Label (overlay)
+                        lblGaugePct As Label:
+                            Text: |-
+                                =With(
+                                    {
+                                        pct: If(
+                                            ThisItem.gov_allocatedcredits > 0,
+                                            Round(ThisItem.gov_consumedcreditsmtd / ThisItem.gov_allocatedcredits * 100, 0),
+                                            0
+                                        )
+                                    },
+                                    Text(pct) & "%"
+                                )
+                            Size: =11
+                            FontWeight: =FontWeight.Bold
+                            Color: |-
+                                =With(
+                                    {
+                                        pct: If(
+                                            ThisItem.gov_allocatedcredits > 0,
+                                            ThisItem.gov_consumedcreditsmtd / ThisItem.gov_allocatedcredits * 100,
+                                            0
+                                        )
+                                    },
+                                    If(
+                                        pct < 80, RGBA(16, 124, 16, 1),
+                                        pct <= 100, RGBA(255, 185, 0, 1),
+                                        RGBA(209, 52, 56, 1)
+                                    )
+                                )
+                            Align: =Align.Center
+                            Width: =50
+                            Height: =20
+                            AlignInContainer: =AlignInContainer.Center
+
+                        # Capacity Details
+                        conEnvCapacityDetails As LayoutContainer:
+                            LayoutDirection: =LayoutDirection.Vertical
+                            PaddingLeft: =12
+                            AlignInContainer: =AlignInContainer.Stretch
+
+                            lblCapConsumed As Label:
+                                Text: =Text(ThisItem.gov_consumedcreditsmtd, "#,##0") & " / " & Text(ThisItem.gov_allocatedcredits, "#,##0")
+                                Size: =13
+                                FontWeight: =FontWeight.Semibold
+                                Color: =RGBA(50, 50, 50, 1)
+                                Height: =22
+
+                            lblCapLabel As Label:
+                                Text: ="credits consumed MTD"
+                                Size: =11
+                                Color: =RGBA(120, 120, 120, 1)
+                                Height: =18
+
+                            # PAYG Indicator
+                            lblPaygBadge As Label:
+                                Text: ="PAYG Enabled"
+                                Visible: =ThisItem.gov_paygenabled
+                                Size: =10
+                                FontWeight: =FontWeight.Semibold
+                                Color: =RGBA(0, 120, 212, 1)
+                                Fill: =RGBA(225, 240, 255, 1)
+                                Width: =95
+                                Height: =22
+                                RadiusTopLeft: =4
+                                RadiusTopRight: =4
+                                RadiusBottomLeft: =4
+                                RadiusBottomRight: =4
+                                Align: =Align.Center
+
+                    # ---- Row 3: Agent Count + Capacity Status ----
+                    conEnvCardRow3 As LayoutContainer:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        Height: =28
+
+                        lblEnvAgentCount As Label:
+                            Text: =Text(ThisItem.gov_publishedagentcount, "#,##0") & " published / " & Text(ThisItem.gov_agentcount, "#,##0") & " total"
+                            Size: =12
+                            Color: =RGBA(80, 80, 80, 1)
+                            AlignInContainer: =AlignInContainer.Stretch
+
+                        # Capacity Status Badge
+                        lblCapStatusBadge As Label:
+                            Text: |-
+                                =Switch(
+                                    ThisItem.gov_capacitystatus,
+                                    'gov_capacitystatus (Environment Capacities)'.'Within Capacity', "Within Capacity",
+                                    'gov_capacitystatus (Environment Capacities)'.'Near Limit', "Near Limit",
+                                    'gov_capacitystatus (Environment Capacities)'.Overage, "Overage",
+                                    "Unknown"
+                                )
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Color: =RGBA(255, 255, 255, 1)
+                            Fill: |-
+                                =Switch(
+                                    ThisItem.gov_capacitystatus,
+                                    'gov_capacitystatus (Environment Capacities)'.'Within Capacity', RGBA(16, 124, 16, 1),
+                                    'gov_capacitystatus (Environment Capacities)'.'Near Limit', RGBA(255, 185, 0, 1),
+                                    'gov_capacitystatus (Environment Capacities)'.Overage, RGBA(209, 52, 56, 1),
+                                    RGBA(160, 160, 160, 1)
+                                )
+                            Width: =100
+                            Height: =24
+                            RadiusTopLeft: =12
+                            RadiusTopRight: =12
+                            RadiusBottomLeft: =12
+                            RadiusBottomRight: =12
+                            Align: =Align.Center
+                            AlignInContainer: =AlignInContainer.Center
+
+                    # ---- Row 4: DLP Policy Tags ----
+                    conEnvDlpTags As LayoutContainer:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        Height: =30
+                        PaddingTop: =4
+
+                        galDlpTags As Gallery:
+                            Items: |-
+                                =If(
+                                    !IsBlank(ThisItem.gov_dlppolicies),
+                                    ForAll(
+                                        Split(ThisItem.gov_dlppolicies, ","),
+                                        {PolicyName: Trim(Value)}
+                                    ),
+                                    Blank()
+                                )
+                            TemplateSize: =120
+                            TemplatePadding: =4
+                            Height: =26
+                            Layout: =Layout.Horizontal
+                            AlignInContainer: =AlignInContainer.Stretch
+
+                            lblDlpTag As Label:
+                                Text: =ThisItem.PolicyName
+                                Size: =9
+                                Color: =RGBA(27, 42, 74, 1)
+                                Fill: =RGBA(232, 237, 246, 1)
+                                Width: =Parent.TemplateWidth - 8
+                                Height: =22
+                                RadiusTopLeft: =4
+                                RadiusTopRight: =4
+                                RadiusBottomLeft: =4
+                                RadiusBottomRight: =4
+                                Align: =Align.Center
+                                PaddingLeft: =6
+                                PaddingRight: =6
+
+                    # ---- Card OnSelect ----
+                    OnSelect: |-
+                        =Set(varSelectedEnvironment, ThisItem.gov_environmentname);
+                        Navigate(AgentInventoryScreen, ScreenTransition.Fade)

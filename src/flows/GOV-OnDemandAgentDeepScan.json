@@ -1,0 +1,731 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "AgentID": {
+              "type": "string",
+              "description": "The bot/agent ID to perform deep scan on"
+            },
+            "EnvironmentID": {
+              "type": "string",
+              "description": "The environment ID where the agent resides"
+            }
+          },
+          "required": [
+            "AgentID",
+            "EnvironmentID"
+          ]
+        },
+        "method": "POST"
+      },
+      "metadata": {
+        "operationMetadataId": "gov-on-demand-agent-deep-scan-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_ScanTimestamp": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ScanTimestamp",
+            "type": "string",
+            "value": "@{utcNow()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_ScanResults": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ScanResults",
+            "type": "object",
+            "value": {
+              "agentId": "@{triggerBody()?['AgentID']}",
+              "environmentId": "@{triggerBody()?['EnvironmentID']}",
+              "scanTimestamp": "",
+              "status": "InProgress"
+            }
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ScanTimestamp": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_Topics": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "Topics",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ScanResults": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_KnowledgeSources": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "KnowledgeSources",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_Topics": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_Connectors": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "Connectors",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_KnowledgeSources": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_CloudFlows": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "CloudFlows",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_Connectors": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Deep_Scan": {
+      "type": "Scope",
+      "actions": {
+        "Get_Bot_Record": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "bots",
+              "recordId": "@triggerBody()?['AgentID']",
+              "$select": "botid,name,configuration,schemaname,language,authenticationmode,publishedon,modifiedon,createdby,ownerid,statecode,statuscode",
+              "$expand": "botcomponent_bot($select=botcomponentid,name,componenttype,data,schemaname),bot_botcomponentcollection($select=botcomponentcollectionid,name,componenttype)",
+              "organization": "@triggerBody()?['EnvironmentID']"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Parse_Bot_Configuration": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@if(empty(outputs('Get_Bot_Record')?['body/configuration']), '{}', json(outputs('Get_Bot_Record')?['body/configuration']))",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "GenerativeActionsEnabled": {
+                  "type": "boolean"
+                },
+                "isSemanticSearchEnabled": {
+                  "type": "boolean"
+                },
+                "useModelKnowledge": {
+                  "type": "boolean"
+                },
+                "authenticationmode": {
+                  "type": "string"
+                },
+                "channels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "channelId": {
+                        "type": "string"
+                      },
+                      "channelName": {
+                        "type": "string"
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                },
+                "iconUrl": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Get_Bot_Record": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Compose_ChannelList": {
+          "type": "Compose",
+          "inputs": "@if(empty(body('Parse_Bot_Configuration')?['channels']), createArray(), body('Parse_Bot_Configuration')?['channels'])",
+          "runAfter": {
+            "Parse_Bot_Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Apply_to_each_component_-_Topics": {
+          "type": "Foreach",
+          "foreach": "@outputs('Get_Bot_Record')?['body/botcomponent_bot']",
+          "actions": {
+            "Condition_Is_Topic": {
+              "type": "If",
+              "expression": {
+                "or": [
+                  {
+                    "equals": [
+                      "@items('Apply_to_each_component_-_Topics')?['componenttype']",
+                      2
+                    ]
+                  },
+                  {
+                    "equals": [
+                      "@items('Apply_to_each_component_-_Topics')?['componenttype']",
+                      "Topic"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Parse_Topic_Data": {
+                  "type": "Compose",
+                  "inputs": "@if(empty(items('Apply_to_each_component_-_Topics')?['data']), '{}', json(items('Apply_to_each_component_-_Topics')?['data']))",
+                  "runAfter": {}
+                },
+                "Append_Topic": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Topics",
+                    "value": {
+                      "name": "@{items('Apply_to_each_component_-_Topics')?['name']}",
+                      "componentId": "@{items('Apply_to_each_component_-_Topics')?['botcomponentid']}",
+                      "triggerPhrases": "@if(contains(string(outputs('Parse_Topic_Data')), 'triggerQueries'), outputs('Parse_Topic_Data')?['triggerQueries'], createArray())",
+                      "hasHttpAction": "@contains(if(equals(items('Apply_to_each_component_-_Topics')?['data'], null), '', items('Apply_to_each_component_-_Topics')?['data']), 'HttpRequestAction')",
+                      "hasConnectorAction": "@contains(if(equals(items('Apply_to_each_component_-_Topics')?['data'], null), '', items('Apply_to_each_component_-_Topics')?['data']), 'connectorId')",
+                      "hasFlowAction": "@contains(if(equals(items('Apply_to_each_component_-_Topics')?['data'], null), '', items('Apply_to_each_component_-_Topics')?['data']), 'invokeFlowAction')",
+                      "actionTypes": "@if(contains(string(outputs('Parse_Topic_Data')), 'actions'), outputs('Parse_Topic_Data')?['actions'], createArray())"
+                    }
+                  },
+                  "runAfter": {
+                    "Parse_Topic_Data": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Get_Bot_Record": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Apply_to_each_component_-_KnowledgeSources": {
+          "type": "Foreach",
+          "foreach": "@outputs('Get_Bot_Record')?['body/botcomponent_bot']",
+          "actions": {
+            "Condition_Is_KnowledgeSource": {
+              "type": "If",
+              "expression": {
+                "or": [
+                  {
+                    "equals": [
+                      "@items('Apply_to_each_component_-_KnowledgeSources')?['componenttype']",
+                      "KnowledgeSources"
+                    ]
+                  },
+                  {
+                    "contains": [
+                      "@if(equals(items('Apply_to_each_component_-_KnowledgeSources')?['data'], null), '', items('Apply_to_each_component_-_KnowledgeSources')?['data'])",
+                      "knowledgeSource"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Parse_KnowledgeSource_Data": {
+                  "type": "Compose",
+                  "inputs": "@if(empty(items('Apply_to_each_component_-_KnowledgeSources')?['data']), '{}', json(items('Apply_to_each_component_-_KnowledgeSources')?['data']))",
+                  "runAfter": {}
+                },
+                "Append_KnowledgeSource": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "KnowledgeSources",
+                    "value": {
+                      "name": "@{items('Apply_to_each_component_-_KnowledgeSources')?['name']}",
+                      "componentId": "@{items('Apply_to_each_component_-_KnowledgeSources')?['botcomponentid']}",
+                      "type": "@if(contains(string(outputs('Parse_KnowledgeSource_Data')), 'sourceType'), outputs('Parse_KnowledgeSource_Data')?['sourceType'], 'Unknown')",
+                      "url": "@if(contains(string(outputs('Parse_KnowledgeSource_Data')), 'url'), outputs('Parse_KnowledgeSource_Data')?['url'], '')",
+                      "configuration": "@outputs('Parse_KnowledgeSource_Data')"
+                    }
+                  },
+                  "runAfter": {
+                    "Parse_KnowledgeSource_Data": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Get_Bot_Record": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Apply_to_each_component_-_Connectors": {
+          "type": "Foreach",
+          "foreach": "@outputs('Get_Bot_Record')?['body/botcomponent_bot']",
+          "actions": {
+            "Condition_Has_Connector": {
+              "type": "If",
+              "expression": {
+                "contains": [
+                  "@if(equals(items('Apply_to_each_component_-_Connectors')?['data'], null), '', items('Apply_to_each_component_-_Connectors')?['data'])",
+                  "connectorId"
+                ]
+              },
+              "actions": {
+                "Parse_Connector_Data": {
+                  "type": "Compose",
+                  "inputs": "@if(empty(items('Apply_to_each_component_-_Connectors')?['data']), '{}', json(items('Apply_to_each_component_-_Connectors')?['data']))",
+                  "runAfter": {}
+                },
+                "Append_Connector": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Connectors",
+                    "value": {
+                      "name": "@{if(contains(string(outputs('Parse_Connector_Data')), 'connectorDisplayName'), outputs('Parse_Connector_Data')?['connectorDisplayName'], items('Apply_to_each_component_-_Connectors')?['name'])}",
+                      "connectorId": "@{if(contains(string(outputs('Parse_Connector_Data')), 'connectorId'), outputs('Parse_Connector_Data')?['connectorId'], '')}",
+                      "authMode": "@{if(contains(string(outputs('Parse_Connector_Data')), 'authenticationType'), outputs('Parse_Connector_Data')?['authenticationType'], 'Unknown')}",
+                      "isMakerAuth": "@contains(if(equals(items('Apply_to_each_component_-_Connectors')?['data'], null), '', items('Apply_to_each_component_-_Connectors')?['data']), '\"authenticationType\":\"MakerAuth\"')",
+                      "fromTopic": "@{items('Apply_to_each_component_-_Connectors')?['name']}"
+                    }
+                  },
+                  "runAfter": {
+                    "Parse_Connector_Data": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Get_Bot_Record": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Query_Linked_CloudFlows": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "processes",
+              "$filter": "_regardingobjectid_value eq '@{triggerBody()?['AgentID']}' and category eq 5",
+              "$select": "workflowid,name,clientdata,statecode,statuscode",
+              "$expand": "workflow_connectionreference($select=connectionreferenceid,connectionreferencelogicalname,connectorid,iscustomizable)",
+              "organization": "@triggerBody()?['EnvironmentID']"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Apply_to_each_CloudFlow": {
+          "type": "Foreach",
+          "foreach": "@outputs('Query_Linked_CloudFlows')?['body/value']",
+          "actions": {
+            "Append_CloudFlow": {
+              "type": "AppendToArrayVariable",
+              "inputs": {
+                "name": "CloudFlows",
+                "value": {
+                  "flowId": "@{items('Apply_to_each_CloudFlow')?['workflowid']}",
+                  "name": "@{items('Apply_to_each_CloudFlow')?['name']}",
+                  "state": "@{if(equals(items('Apply_to_each_CloudFlow')?['statecode'], 1), 'Active', 'Inactive')}",
+                  "hasMakerAuth": "@contains(if(equals(items('Apply_to_each_CloudFlow')?['clientdata'], null), '', items('Apply_to_each_CloudFlow')?['clientdata']), '\"authenticationType\":\"MakerAuth\"')",
+                  "connectionReferences": "@if(empty(items('Apply_to_each_CloudFlow')?['workflow_connectionreference']), createArray(), items('Apply_to_each_CloudFlow')?['workflow_connectionreference'])"
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Query_Linked_CloudFlows": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Query_Conversation_Transcripts_Count": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "conversationtranscripts",
+              "fetchXml": "<fetch aggregate='true'><entity name='conversationtranscript'><attribute name='conversationtranscriptid' alias='transcript_count' aggregate='count'/><filter><condition attribute='bot_conversationtranscriptid' operator='eq' value='@{triggerBody()?['AgentID']}'/><condition attribute='createdon' operator='last-x-days' value='30'/></filter></entity></fetch>",
+              "organization": "@triggerBody()?['EnvironmentID']"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Compose_TranscriptCount": {
+          "type": "Compose",
+          "inputs": "@if(empty(first(outputs('Query_Conversation_Transcripts_Count')?['body/value'])?['transcript_count']), 0, first(outputs('Query_Conversation_Transcripts_Count')?['body/value'])?['transcript_count'])",
+          "runAfter": {
+            "Query_Conversation_Transcripts_Count": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Determine_AuthType": {
+          "type": "Compose",
+          "inputs": "@if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'GenericOauth2'), 'OAuth2', if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'MicrosoftEntraId'), 'EntraID', if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'MicrosoftEntraIdWithSSO'), 'EntraID_SSO', 'NoAuth')))",
+          "runAfter": {
+            "Parse_Bot_Configuration": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Compose_HasMakerAuth": {
+          "type": "Compose",
+          "inputs": "@greater(length(filter(variables('CloudFlows'), equals(item()?['hasMakerAuth'], true))), 0)",
+          "runAfter": {
+            "Apply_to_each_CloudFlow": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Compose_HasHttpActions": {
+          "type": "Compose",
+          "inputs": "@greater(length(filter(variables('Topics'), equals(item()?['hasHttpAction'], true))), 0)",
+          "runAfter": {
+            "Apply_to_each_component_-_Topics": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Compose_HasAutonomousTriggers": {
+          "type": "Compose",
+          "inputs": "@greater(length(filter(outputs('Get_Bot_Record')?['body/botcomponent_bot'], item()?['componenttype'] eq 17)), 0)",
+          "runAfter": {
+            "Get_Bot_Record": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Update_Agent_Inventory_Enriched": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "recordId": "@triggerBody()?['AgentID']",
+              "item/gov_agentid": "@triggerBody()?['AgentID']",
+              "item/gov_environmentid": "@triggerBody()?['EnvironmentID']",
+              "item/gov_name": "@outputs('Get_Bot_Record')?['body/name']",
+              "item/gov_schemaname": "@outputs('Get_Bot_Record')?['body/schemaname']",
+              "item/gov_language": "@outputs('Get_Bot_Record')?['body/language']",
+              "item/gov_enduserauthtype": "@outputs('Determine_AuthType')",
+              "item/gov_generativeactionsenabled": "@body('Parse_Bot_Configuration')?['GenerativeActionsEnabled']",
+              "item/gov_semanticsearchenabled": "@body('Parse_Bot_Configuration')?['isSemanticSearchEnabled']",
+              "item/gov_usemodelknowledge": "@body('Parse_Bot_Configuration')?['useModelKnowledge']",
+              "item/gov_hashttpactions": "@outputs('Compose_HasHttpActions')",
+              "item/gov_hasautonomoustriggers": "@outputs('Compose_HasAutonomousTriggers')",
+              "item/gov_hasmakerauth": "@outputs('Compose_HasMakerAuth')",
+              "item/gov_knowledgesourcecount": "@length(variables('KnowledgeSources'))",
+              "item/gov_topiccount": "@length(variables('Topics'))",
+              "item/gov_connectorcount": "@length(variables('Connectors'))",
+              "item/gov_cloudflowcount": "@length(variables('CloudFlows'))",
+              "item/gov_channelcount": "@length(outputs('Compose_ChannelList'))",
+              "item/gov_conversationcount30d": "@outputs('Compose_TranscriptCount')",
+              "item/gov_publishedon": "@outputs('Get_Bot_Record')?['body/publishedon']",
+              "item/gov_modifiedon": "@outputs('Get_Bot_Record')?['body/modifiedon']",
+              "item/gov_status": "@if(equals(outputs('Get_Bot_Record')?['body/statecode'], 0), 'Active', 'Disabled')",
+              "item/gov_lastdeepscan": "@variables('ScanTimestamp')",
+              "item/gov_lastsyncdate": "@variables('ScanTimestamp')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Determine_AuthType": [
+              "Succeeded"
+            ],
+            "Compose_HasHttpActions": [
+              "Succeeded"
+            ],
+            "Compose_HasAutonomousTriggers": [
+              "Succeeded"
+            ],
+            "Compose_HasMakerAuth": [
+              "Succeeded"
+            ],
+            "Apply_to_each_component_-_KnowledgeSources": [
+              "Succeeded"
+            ],
+            "Compose_ChannelList": [
+              "Succeeded"
+            ],
+            "Compose_TranscriptCount": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Call_Compliance_Evaluator": {
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "GOV-ComplianceEvaluator"
+            },
+            "body": {
+              "EvaluationScope": "SingleAgent",
+              "AgentId": "@{triggerBody()?['AgentID']}",
+              "TriggerSource": "OnDemandAgentDeepScan"
+            }
+          },
+          "runAfter": {
+            "Update_Agent_Inventory_Enriched": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Get_Updated_Agent_Record": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "$filter": "gov_agentid eq '@{triggerBody()?['AgentID']}'",
+              "$select": "gov_agentinventoryid,gov_compliancestatus,gov_risklevel",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Call_Compliance_Evaluator": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Query_Agent_Violations": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_complianceviolations",
+              "$filter": "gov_agentid eq '@{triggerBody()?['AgentID']}' and gov_status eq 'Open'",
+              "$select": "gov_complianceviolationid,gov_rulename,gov_severity,gov_message,gov_category,gov_remediationguidance"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Call_Compliance_Evaluator": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Initialize_CloudFlows": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Response_-_Success": {
+      "type": "Response",
+      "kind": "Http",
+      "inputs": {
+        "statusCode": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "status": "Completed",
+          "scanTimestamp": "@{variables('ScanTimestamp')}",
+          "agent": {
+            "agentId": "@{triggerBody()?['AgentID']}",
+            "environmentId": "@{triggerBody()?['EnvironmentID']}",
+            "name": "@{outputs('Get_Bot_Record')?['body/name']}",
+            "schemaName": "@{outputs('Get_Bot_Record')?['body/schemaname']}",
+            "language": "@{outputs('Get_Bot_Record')?['body/language']}",
+            "status": "@{if(equals(outputs('Get_Bot_Record')?['body/statecode'], 0), 'Active', 'Disabled')}",
+            "publishedOn": "@{outputs('Get_Bot_Record')?['body/publishedon']}",
+            "modifiedOn": "@{outputs('Get_Bot_Record')?['body/modifiedon']}",
+            "owner": "@{outputs('Get_Bot_Record')?['body/ownerid']}"
+          },
+          "configuration": {
+            "authType": "@{outputs('Determine_AuthType')}",
+            "generativeActionsEnabled": "@body('Parse_Bot_Configuration')?['GenerativeActionsEnabled']",
+            "semanticSearchEnabled": "@body('Parse_Bot_Configuration')?['isSemanticSearchEnabled']",
+            "useModelKnowledge": "@body('Parse_Bot_Configuration')?['useModelKnowledge']",
+            "channels": "@outputs('Compose_ChannelList')"
+          },
+          "capabilities": {
+            "hasHttpActions": "@outputs('Compose_HasHttpActions')",
+            "hasAutonomousTriggers": "@outputs('Compose_HasAutonomousTriggers')",
+            "hasMakerAuth": "@outputs('Compose_HasMakerAuth')"
+          },
+          "topics": {
+            "count": "@length(variables('Topics'))",
+            "details": "@variables('Topics')"
+          },
+          "knowledgeSources": {
+            "count": "@length(variables('KnowledgeSources'))",
+            "details": "@variables('KnowledgeSources')"
+          },
+          "connectors": {
+            "count": "@length(variables('Connectors'))",
+            "details": "@variables('Connectors')"
+          },
+          "cloudFlows": {
+            "count": "@length(variables('CloudFlows'))",
+            "details": "@variables('CloudFlows')"
+          },
+          "usage": {
+            "conversationsLast30Days": "@outputs('Compose_TranscriptCount')"
+          },
+          "compliance": {
+            "status": "@{first(outputs('Get_Updated_Agent_Record')?['body/value'])?['gov_compliancestatus']}",
+            "riskLevel": "@{first(outputs('Get_Updated_Agent_Record')?['body/value'])?['gov_risklevel']}",
+            "openViolations": "@outputs('Query_Agent_Violations')?['body/value']"
+          }
+        }
+      },
+      "runAfter": {
+        "Scope_-_Deep_Scan": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Response_-_Failure": {
+      "type": "Response",
+      "kind": "Http",
+      "inputs": {
+        "statusCode": 500,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "status": "Failed",
+          "scanTimestamp": "@{variables('ScanTimestamp')}",
+          "agentId": "@{triggerBody()?['AgentID']}",
+          "environmentId": "@{triggerBody()?['EnvironmentID']}",
+          "error": "Deep scan failed. The agent may not exist or the environment may be inaccessible. Please verify the Agent ID and Environment ID and try again."
+        }
+      },
+      "runAfter": {
+        "Scope_-_Deep_Scan": [
+          "Failed",
+          "TimedOut"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    }
+  }
+}

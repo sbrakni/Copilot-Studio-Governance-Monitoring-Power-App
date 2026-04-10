@@ -1,0 +1,728 @@
+AgentInventoryScreen As screen:
+    Fill: =SurfaceGray
+
+    OnVisible: |
+        =// Reset filter state when navigating to this screen
+        Reset(SearchBox_Agents);
+        Set(varAgentSortField, "gov_name");
+        Set(varAgentSortOrder, SortOrder.Ascending);
+        Set(varAgentsLoading, false)
+
+    # ================================================================
+    # SIDEBAR NAVIGATION (consistent across screens)
+    # ================================================================
+    SidebarContainer_AI As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        SidebarHeader_AI As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon_AI As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+
+            AppBrandLabel_AI As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle_AI As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            PaddingLeft: =20
+            Height: =30
+
+        SidebarDivider_AI As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        NavHome_AI As button:
+            Text: ="  Dashboard"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(HomeScreen, ScreenTransition.Fade)
+
+        NavAgents_AI As button:
+            Text: ="  Agent Inventory"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+
+        NavCompliance_AI As button:
+            Text: ="  Compliance"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+        NavCredits_AI As button:
+            Text: ="  Credit Consumption"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(CreditScreen, ScreenTransition.Fade)
+
+        NavAlerts_AI As button:
+            Text: ="  Alerts"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent_AI As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar_AI As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle_AI As label:
+                Text: ="Agent Inventory"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =250
+
+            AgentCountBadge As label:
+                Text: =Text(CountRows(galAgents.AllItems)) & " agents"
+                Color: =TextSecondary
+                Size: =12
+                Width: =100
+
+            TopBarSpacer_AI As container:
+                Width: =1
+                LayoutGrow: =1
+
+            ExportBtn As button:
+                Text: ="Export"
+                Fill: =Color.Transparent
+                Color: =AccentBlue
+                BorderColor: =AccentBlue
+                Width: =90
+                Height: =36
+                Size: =12
+                BorderRadius: =6
+                BorderThickness: =1
+                OnSelect: |
+                    =// Future: Export agent list to CSV via Power Automate
+                    Notify("Export functionality coming soon", NotificationType.Information, 2000)
+
+        # ============================================================
+        # FILTER TOOLBAR
+        # ============================================================
+        FilterToolbar As container:
+            Height: =70
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingTop: =10
+            PaddingBottom: =10
+            LayoutGap: =12
+            BorderColor: =BorderGray
+            BorderThickness: =0
+
+            # Search Box
+            SearchBox_Agents As textInput:
+                Default: =""
+                PlaceholderText: ="Search agents by name or creator..."
+                Width: =260
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                FocusBorderColor: =AccentBlue
+                Color: =TextPrimary
+                Fill: =SurfaceWhite
+                PaddingLeft: =12
+
+            # Environment Dropdown
+            drpEnvironment As dropdown:
+                Items: =colEnvironmentOptions
+                DefaultSelectedItems: =Filter(colEnvironmentOptions, Value = "All")
+                Width: =180
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                ChevronBackground: =AccentBlue
+                DisplayFields: =["Value"]
+
+            # Orchestration Type Toggle Group
+            btnOrchAll As button:
+                Text: ="All"
+                Width: =60
+                Height: =38
+                Size: =11
+                Fill: =If(varOrchFilter = "All" || IsBlank(varOrchFilter), AccentBlue, SurfaceWhite)
+                Color: =If(varOrchFilter = "All" || IsBlank(varOrchFilter), SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varOrchFilter, "All")
+
+            btnOrchGenerative As button:
+                Text: ="Generative"
+                Width: =85
+                Height: =38
+                Size: =11
+                Fill: =If(varOrchFilter = "Generative", AccentBlue, SurfaceWhite)
+                Color: =If(varOrchFilter = "Generative", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varOrchFilter, "Generative")
+
+            btnOrchClassic As button:
+                Text: ="Classic"
+                Width: =70
+                Height: =38
+                Size: =11
+                Fill: =If(varOrchFilter = "Classic", AccentBlue, SurfaceWhite)
+                Color: =If(varOrchFilter = "Classic", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varOrchFilter, "Classic")
+
+            # Compliance Status Dropdown
+            drpComplianceStatus As dropdown:
+                Items: =["All", "Compliant", "Warning", "Non-Compliant"]
+                DefaultSelectedItems: =["All"]
+                Width: =150
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+
+            # Auth Type Dropdown
+            drpAuthType As dropdown:
+                Items: =["All", "None", "Entra ID", "Manual"]
+                DefaultSelectedItems: =["All"]
+                Width: =120
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+
+            # Agent Status Dropdown
+            drpAgentStatus As dropdown:
+                Items: =["All", "Published", "Draft", "Disabled"]
+                DefaultSelectedItems: =["All"]
+                Width: =120
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+
+            # Sort Dropdown
+            drpAgentSort As dropdown:
+                Items: =["Name", "Created", "Modified", "Credits"]
+                DefaultSelectedItems: =["Name"]
+                Width: =110
+                Height: =38
+                Size: =12
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnChange: |
+                    =Set(
+                        varAgentSortField,
+                        Switch(
+                            Self.Selected.Value,
+                            "Name", "gov_name",
+                            "Created", "gov_agentcreateddate",
+                            "Modified", "gov_agentmodifieddate",
+                            "Credits", "gov_name",
+                            "gov_name"
+                        )
+                    )
+
+        # ============================================================
+        # ACTIVE FILTER CHIPS ROW
+        # ============================================================
+        FilterChipsRow As container:
+            Height: |
+                =If(
+                    !IsBlank(SearchBox_Agents.Text)
+                    || drpEnvironment.Selected.Value <> "All"
+                    || (!IsBlank(varOrchFilter) && varOrchFilter <> "All")
+                    || drpComplianceStatus.Selected.Value <> "All"
+                    || drpAuthType.Selected.Value <> "All"
+                    || drpAgentStatus.Selected.Value <> "All",
+                    40,
+                    0
+                )
+            Visible: |
+                =!IsBlank(SearchBox_Agents.Text)
+                || drpEnvironment.Selected.Value <> "All"
+                || (!IsBlank(varOrchFilter) && varOrchFilter <> "All")
+                || drpComplianceStatus.Selected.Value <> "All"
+                || drpAuthType.Selected.Value <> "All"
+                || drpAgentStatus.Selected.Value <> "All"
+            Fill: =SurfaceGray
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            LayoutGap: =8
+
+            ActiveFiltersLabel As label:
+                Text: ="Active filters:"
+                Color: =TextSecondary
+                Size: =10
+                Width: =80
+                Height: =28
+
+            ClearAllFiltersBtn As button:
+                Text: ="Clear all"
+                Fill: =Color.Transparent
+                Color: =StatusRed
+                BorderColor: =Color.Transparent
+                Width: =70
+                Height: =28
+                Size: =10
+                OnSelect: |
+                    =Reset(SearchBox_Agents);
+                    Reset(drpEnvironment);
+                    Reset(drpComplianceStatus);
+                    Reset(drpAuthType);
+                    Reset(drpAgentStatus);
+                    Set(varOrchFilter, "All")
+
+        # ============================================================
+        # AGENT GALLERY
+        # ============================================================
+        AgentListContainer As container:
+            LayoutGrow: =1
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingTop: =12
+            PaddingBottom: =16
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+
+            galAgents As gallery.galVerticalFlexible:
+                Items: |
+                    =SortByColumns(
+                        Filter(
+                            gov_agentinventories,
+                            // Text search filter
+                            (IsBlank(SearchBox_Agents.Text) ||
+                             StartsWith(gov_name, SearchBox_Agents.Text) ||
+                             gov_agentcreatedby = SearchBox_Agents.Text ||
+                             SearchBox_Agents.Text in gov_name),
+                            // Environment filter
+                            (drpEnvironment.Selected.Value = "All" ||
+                             gov_environmentname = drpEnvironment.Selected.Value),
+                            // Orchestration type filter
+                            (IsBlank(varOrchFilter) || varOrchFilter = "All" ||
+                             (varOrchFilter = "Generative" && gov_orchestrationtype = 'gov_orchestrationtype (Agent Inventories)'.Generative) ||
+                             (varOrchFilter = "Classic" && gov_orchestrationtype = 'gov_orchestrationtype (Agent Inventories)'.Classic)),
+                            // Compliance status filter
+                            (drpComplianceStatus.Selected.Value = "All" ||
+                             (drpComplianceStatus.Selected.Value = "Compliant" && gov_compliancestatus = 'gov_compliancestatus (Agent Inventories)'.Compliant) ||
+                             (drpComplianceStatus.Selected.Value = "Warning" && gov_compliancestatus = 'gov_compliancestatus (Agent Inventories)'.Warning) ||
+                             (drpComplianceStatus.Selected.Value = "Non-Compliant" && gov_compliancestatus = 'gov_compliancestatus (Agent Inventories)'.'Non-Compliant')),
+                            // Auth type filter
+                            (drpAuthType.Selected.Value = "All" ||
+                             (drpAuthType.Selected.Value = "None" && gov_enduserauthtype = 'gov_enduserauthtype (Agent Inventories)'.None) ||
+                             (drpAuthType.Selected.Value = "Entra ID" && gov_enduserauthtype = 'gov_enduserauthtype (Agent Inventories)'.'Entra ID') ||
+                             (drpAuthType.Selected.Value = "Manual" && gov_enduserauthtype = 'gov_enduserauthtype (Agent Inventories)'.Manual)),
+                            // Agent status filter
+                            (drpAgentStatus.Selected.Value = "All" ||
+                             (drpAgentStatus.Selected.Value = "Published" && gov_agentstatus = 'gov_agentstatus (Agent Inventories)'.Published) ||
+                             (drpAgentStatus.Selected.Value = "Draft" && gov_agentstatus = 'gov_agentstatus (Agent Inventories)'.Draft) ||
+                             (drpAgentStatus.Selected.Value = "Disabled" && gov_agentstatus = 'gov_agentstatus (Agent Inventories)'.Disabled))
+                        ),
+                        varAgentSortField,
+                        varAgentSortOrder
+                    )
+                TemplatePadding: =8
+                LayoutGrow: =1
+                BorderColor: =Color.Transparent
+                OnSelect: |
+                    =Set(varSelectedAgent, ThisItem);
+                    Navigate(AgentDetailScreen, ScreenTransition.Fade)
+
+                # ================================================
+                # AGENT CARD TEMPLATE
+                # ================================================
+                AgentCard As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =10
+                    PaddingTop: =14
+                    PaddingBottom: =14
+                    PaddingLeft: =18
+                    PaddingRight: =18
+                    DropShadow: =DropShadow.Light
+                    Height: =140
+                    LayoutMode: =LayoutMode.Vertical
+
+                    # Row 1: Name + Compliance Badge + Status
+                    AgentCardTopRow As container:
+                        Height: =28
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =10
+
+                        AgentNameLabel As label:
+                            Text: =ThisItem.gov_name
+                            Color: =TextPrimary
+                            Size: =14
+                            FontWeight: =FontWeight.Bold
+                            Width: =Parent.Width * 0.4
+
+                        # Compliance status dot
+                        ComplianceDot As circle:
+                            Width: =10
+                            Height: =10
+                            Fill: |
+                                =Switch(
+                                    ThisItem.gov_compliancestatus,
+                                    'gov_compliancestatus (Agent Inventories)'.Compliant, StatusGreen,
+                                    'gov_compliancestatus (Agent Inventories)'.Warning, StatusYellow,
+                                    'gov_compliancestatus (Agent Inventories)'.'Non-Compliant', StatusRed,
+                                    TextTertiary
+                                )
+
+                        ComplianceStatusLabel As label:
+                            Text: |
+                                =Switch(
+                                    ThisItem.gov_compliancestatus,
+                                    'gov_compliancestatus (Agent Inventories)'.Compliant, "Compliant",
+                                    'gov_compliancestatus (Agent Inventories)'.Warning, "Warning",
+                                    'gov_compliancestatus (Agent Inventories)'.'Non-Compliant', "Non-Compliant",
+                                    "Unknown"
+                                )
+                            Color: |
+                                =Switch(
+                                    ThisItem.gov_compliancestatus,
+                                    'gov_compliancestatus (Agent Inventories)'.Compliant, StatusGreen,
+                                    'gov_compliancestatus (Agent Inventories)'.Warning, StatusYellow,
+                                    'gov_compliancestatus (Agent Inventories)'.'Non-Compliant', StatusRed,
+                                    TextTertiary
+                                )
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Width: =90
+
+                        AgentCardTopSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        # Agent status badge
+                        AgentStatusBadge As htmlViewer:
+                            Width: =80
+                            Height: =24
+                            HtmlText: |
+                                =With(
+                                    {
+                                        statusText: Switch(
+                                            ThisItem.gov_agentstatus,
+                                            'gov_agentstatus (Agent Inventories)'.Published, "Published",
+                                            'gov_agentstatus (Agent Inventories)'.Draft, "Draft",
+                                            'gov_agentstatus (Agent Inventories)'.Disabled, "Disabled",
+                                            "Unknown"
+                                        ),
+                                        statusBg: Switch(
+                                            ThisItem.gov_agentstatus,
+                                            'gov_agentstatus (Agent Inventories)'.Published, "#DFF6DD",
+                                            'gov_agentstatus (Agent Inventories)'.Draft, "#FFF4CE",
+                                            'gov_agentstatus (Agent Inventories)'.Disabled, "#FDE7E9",
+                                            "#F3F2F1"
+                                        ),
+                                        statusFg: Switch(
+                                            ThisItem.gov_agentstatus,
+                                            'gov_agentstatus (Agent Inventories)'.Published, "#107C10",
+                                            'gov_agentstatus (Agent Inventories)'.Draft, "#797673",
+                                            'gov_agentstatus (Agent Inventories)'.Disabled, "#D13438",
+                                            "#605E5C"
+                                        )
+                                    },
+                                    "<div style='background:" & statusBg & ";color:" & statusFg & ";border-radius:12px;text-align:center;font-size:11px;line-height:24px;font-family:Segoe UI;font-weight:600;padding:0 10px;'>"
+                                    & statusText
+                                    & "</div>"
+                                )
+
+                    # Row 2: Environment + Orchestration + Auth tags
+                    AgentCardTagRow As container:
+                        Height: =24
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =8
+                        PaddingTop: =2
+
+                        EnvironmentLabel As label:
+                            Text: =ThisItem.gov_environmentname
+                            Color: =TextSecondary
+                            Size: =11
+                            Width: =200
+
+                        OrchTypeBadge As htmlViewer:
+                            Width: =90
+                            Height: =22
+                            HtmlText: |
+                                =With(
+                                    {
+                                        orchText: Switch(
+                                            ThisItem.gov_orchestrationtype,
+                                            'gov_orchestrationtype (Agent Inventories)'.Generative, "Generative",
+                                            'gov_orchestrationtype (Agent Inventories)'.Classic, "Classic",
+                                            "Unknown"
+                                        ),
+                                        orchBg: Switch(
+                                            ThisItem.gov_orchestrationtype,
+                                            'gov_orchestrationtype (Agent Inventories)'.Generative, "#DEECF9",
+                                            'gov_orchestrationtype (Agent Inventories)'.Classic, "#EDEBE9",
+                                            "#F3F2F1"
+                                        )
+                                    },
+                                    "<div style='background:" & orchBg & ";color:#323130;border-radius:4px;text-align:center;font-size:10px;line-height:22px;font-family:Segoe UI;font-weight:600;padding:0 8px;'>"
+                                    & orchText
+                                    & "</div>"
+                                )
+
+                        AuthTypeBadge As htmlViewer:
+                            Width: =80
+                            Height: =22
+                            HtmlText: |
+                                =With(
+                                    {
+                                        authText: Switch(
+                                            ThisItem.gov_enduserauthtype,
+                                            'gov_enduserauthtype (Agent Inventories)'.None, "No Auth",
+                                            'gov_enduserauthtype (Agent Inventories)'.'Entra ID', "Entra ID",
+                                            'gov_enduserauthtype (Agent Inventories)'.Manual, "Manual",
+                                            "Unknown"
+                                        ),
+                                        authBg: If(
+                                            ThisItem.gov_enduserauthtype = 'gov_enduserauthtype (Agent Inventories)'.None,
+                                            "#FDE7E9",
+                                            "#DFF6DD"
+                                        )
+                                    },
+                                    "<div style='background:" & authBg & ";color:#323130;border-radius:4px;text-align:center;font-size:10px;line-height:22px;font-family:Segoe UI;padding:0 8px;'>"
+                                    & authText
+                                    & "</div>"
+                                )
+
+                    # Row 3: Feature Icons
+                    AgentCardFeatureRow As container:
+                        Height: =26
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =12
+                        PaddingTop: =4
+
+                        FeatureAIKnowledge As htmlViewer:
+                            Width: =90
+                            Height: =20
+                            Visible: =ThisItem.gov_usesaiknowledge
+                            HtmlText: |
+                                ="<div style='display:flex;align-items:center;font-family:Segoe UI;font-size:10px;color:#605E5C;'>"
+                                & "<span style='margin-right:4px;'>&#129302;</span> AI Knowledge"
+                                & "</div>"
+
+                        FeatureTools As htmlViewer:
+                            Width: =70
+                            Height: =20
+                            Visible: =ThisItem.gov_usesactions
+                            HtmlText: |
+                                ="<div style='display:flex;align-items:center;font-family:Segoe UI;font-size:10px;color:#605E5C;'>"
+                                & "<span style='margin-right:4px;'>&#128295;</span> Tools"
+                                & "</div>"
+
+                        FeatureHTTP As htmlViewer:
+                            Width: =50
+                            Height: =20
+                            Visible: =ThisItem.gov_useshttprequests
+                            HtmlText: |
+                                ="<div style='display:flex;align-items:center;font-family:Segoe UI;font-size:10px;color:#D13438;'>"
+                                & "<span style='margin-right:4px;'>&#127760;</span> HTTP"
+                                & "</div>"
+
+                        FeatureAutonomous As htmlViewer:
+                            Width: =90
+                            Height: =20
+                            Visible: =ThisItem.gov_isautonomous
+                            HtmlText: |
+                                ="<div style='display:flex;align-items:center;font-family:Segoe UI;font-size:10px;color:#FF8C00;font-weight:600;'>"
+                                & "<span style='margin-right:4px;'>&#9889;</span> Autonomous"
+                                & "</div>"
+
+                    # Row 4: Credits + Modified date
+                    AgentCardBottomRow As container:
+                        Height: =22
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        PaddingTop: =6
+
+                        AgentCreatorLabel As label:
+                            Text: ="Created by " & ThisItem.gov_agentcreatedby
+                            Color: =TextTertiary
+                            Size: =10
+                            Width: =250
+
+                        AgentCardBottomSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        AgentModifiedLabel As label:
+                            Text: ="Modified " & Text(ThisItem.gov_agentmodifieddate, "mmm dd, yyyy")
+                            Color: =TextTertiary
+                            Size: =10
+                            Width: =140
+                            Align: =Align.Right
+
+                        AgentCreditLabel As label:
+                            Text: |
+                                =With(
+                                    {
+                                        agentCredits: Sum(
+                                            Filter(
+                                                gov_creditconsumptions,
+                                                gov_agentid.gov_agentinventoryid = ThisItem.gov_agentinventoryid
+                                                && gov_date >= DateAdd(Today(), -30, TimeUnit.Days)
+                                            ),
+                                            gov_billedcredits
+                                        )
+                                    },
+                                    If(agentCredits > 0, Text(agentCredits, "#,##0") & " credits (30d)", "No credit usage")
+                                )
+                            Color: =AccentBlue
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Width: =150
+                            Align: =Align.Right
+
+            # ========================================================
+            # EMPTY STATE
+            # ========================================================
+            EmptyStateContainer As container:
+                Visible: =IsEmpty(galAgents.AllItems) && !varAgentsLoading
+                Height: =200
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutJustifyContent: =LayoutJustifyContent.Center
+
+                EmptyStateIcon As icon.Search:
+                    Width: =48
+                    Height: =48
+                    Color: =TextTertiary
+
+                EmptyStateTitle As label:
+                    Text: ="No agents match your filters"
+                    Color: =TextSecondary
+                    Size: =16
+                    FontWeight: =FontWeight.Semibold
+                    Align: =Align.Center
+                    Height: =30
+                    PaddingTop: =12
+
+                EmptyStateMessage As label:
+                    Text: ="Try adjusting your search criteria or clearing filters to see all agents."
+                    Color: =TextTertiary
+                    Size: =12
+                    Align: =Align.Center
+                    Height: =24
+
+                EmptyStateClearBtn As button:
+                    Text: ="Clear All Filters"
+                    Fill: =AccentBlue
+                    Color: =SurfaceWhite
+                    BorderColor: =Color.Transparent
+                    Width: =140
+                    Height: =36
+                    Size: =12
+                    BorderRadius: =6
+                    OnSelect: |
+                        =Reset(SearchBox_Agents);
+                        Reset(drpEnvironment);
+                        Reset(drpComplianceStatus);
+                        Reset(drpAuthType);
+                        Reset(drpAgentStatus);
+                        Set(varOrchFilter, "All")
+
+            # ========================================================
+            # LOADING SPINNER
+            # ========================================================
+            LoadingSpinner_AI As container:
+                Visible: =varAgentsLoading
+                Height: =100
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutJustifyContent: =LayoutJustifyContent.Center
+
+                LoadingLabel_AI As label:
+                    Text: ="Loading agent inventory..."
+                    Color: =AccentBlue
+                    Size: =14
+                    FontWeight: =FontWeight.Semibold
+                    Align: =Align.Center
+                    Height: =30
+
+                LoadingSubLabel_AI As label:
+                    Text: ="Querying Dataverse for agent records"
+                    Color: =TextTertiary
+                    Size: =11
+                    Align: =Align.Center
+                    Height: =20

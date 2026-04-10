@@ -1,0 +1,517 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "gov_HighConsumptionThreshold (gov_HighConsumptionThreshold)": {
+      "defaultValue": "1000",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_HighConsumptionThreshold",
+        "description": "Threshold for high consumption alert (credits per day)"
+      }
+    },
+    "gov_CapacityWarningThreshold (gov_CapacityWarningThreshold)": {
+      "defaultValue": "80",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_CapacityWarningThreshold",
+        "description": "Percentage threshold for capacity warning alerts"
+      }
+    }
+  },
+  "triggers": {
+    "Recurrence_-_Daily_0600_UTC": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2025-01-01T06:00:00Z",
+        "timeZone": "UTC",
+        "schedule": {
+          "hours": [
+            "6"
+          ],
+          "minutes": [
+            "0"
+          ]
+        }
+      },
+      "metadata": {
+        "operationMetadataId": "gov-daily-credit-consumption-sync-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_SyncTimestamp": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "SyncTimestamp",
+            "type": "string",
+            "value": "@{utcNow()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_SyncSuccess": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "SyncSuccess",
+            "type": "boolean",
+            "value": false
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_SyncTimestamp": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_HighConsumptionAgents": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "HighConsumptionAgents",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_SyncSuccess": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Get_Billing_Policies": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_powerplatformforadmins",
+          "operationId": "Get-AdminEnvironment",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerplatformforadmins"
+        },
+        "parameters": {},
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Initialize_HighConsumptionAgents": [
+          "Succeeded"
+        ]
+      },
+      "description": "Get list of billing policies / environments to iterate"
+    },
+    "Scope_-_Try_API_Sync": {
+      "type": "Scope",
+      "actions": {
+        "HTTP_-_Get_Credit_Consumption_Report": {
+          "type": "Http",
+          "inputs": {
+            "method": "GET",
+            "uri": "https://api.powerplatform.com/licensing/billingPolicies/@{first(outputs('Get_Billing_Policies')?['body/value'])?['name']}/reports/copilotStudioCredits?api-version=2022-03-01-preview&startDate=@{formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd')}&endDate=@{formatDateTime(utcNow(), 'yyyy-MM-dd')}",
+            "headers": {
+              "Accept": "application/json"
+            },
+            "authentication": {
+              "type": "ActiveDirectoryOAuth",
+              "tenant": "@parameters('$authentication')?['tenant']",
+              "audience": "https://api.powerplatform.com",
+              "clientId": "@parameters('$authentication')?['clientId']",
+              "secret": "@parameters('$authentication')?['secret']"
+            }
+          },
+          "runAfter": {},
+          "runtimeConfiguration": {
+            "contentTransfer": {
+              "transferMode": "Chunked"
+            }
+          }
+        },
+        "Parse_Credit_Report_Response": {
+          "type": "ParseJson",
+          "inputs": {
+            "content": "@body('HTTP_-_Get_Credit_Consumption_Report')",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "environmentId": {
+                        "type": "string"
+                      },
+                      "agentId": {
+                        "type": "string"
+                      },
+                      "agentName": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string"
+                      },
+                      "classicCreditsUsed": {
+                        "type": "number"
+                      },
+                      "generativeCreditsUsed": {
+                        "type": "number"
+                      },
+                      "totalCreditsUsed": {
+                        "type": "number"
+                      },
+                      "sessionCount": {
+                        "type": "integer"
+                      },
+                      "messageCount": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "HTTP_-_Get_Credit_Consumption_Report": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Apply_to_each_consumption_entry": {
+          "type": "Foreach",
+          "foreach": "@body('Parse_Credit_Report_Response')?['value']",
+          "actions": {
+            "Upsert_Credit_Consumption": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_creditconsumptions",
+                  "recordId": "@{items('Apply_to_each_consumption_entry')?['agentId']}_@{items('Apply_to_each_consumption_entry')?['environmentId']}_@{items('Apply_to_each_consumption_entry')?['date']}",
+                  "item/gov_name": "@{items('Apply_to_each_consumption_entry')?['agentName']} - @{items('Apply_to_each_consumption_entry')?['date']}",
+                  "item/gov_agentid": "@items('Apply_to_each_consumption_entry')?['agentId']",
+                  "item/gov_agentname": "@items('Apply_to_each_consumption_entry')?['agentName']",
+                  "item/gov_environmentid": "@items('Apply_to_each_consumption_entry')?['environmentId']",
+                  "item/gov_date": "@items('Apply_to_each_consumption_entry')?['date']",
+                  "item/gov_classiccredits": "@items('Apply_to_each_consumption_entry')?['classicCreditsUsed']",
+                  "item/gov_generativecredits": "@items('Apply_to_each_consumption_entry')?['generativeCreditsUsed']",
+                  "item/gov_totalcredits": "@items('Apply_to_each_consumption_entry')?['totalCreditsUsed']",
+                  "item/gov_sessioncount": "@items('Apply_to_each_consumption_entry')?['sessionCount']",
+                  "item/gov_messagecount": "@items('Apply_to_each_consumption_entry')?['messageCount']",
+                  "item/gov_source": "API",
+                  "item/gov_lastupdated": "@variables('SyncTimestamp')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Check_High_Consumption": {
+              "type": "If",
+              "expression": {
+                "greater": [
+                  "@items('Apply_to_each_consumption_entry')?['totalCreditsUsed']",
+                  "@int(parameters('gov_HighConsumptionThreshold (gov_HighConsumptionThreshold)'))"
+                ]
+              },
+              "actions": {
+                "Append_HighConsumption_Agent": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "HighConsumptionAgents",
+                    "value": {
+                      "agentId": "@{items('Apply_to_each_consumption_entry')?['agentId']}",
+                      "agentName": "@{items('Apply_to_each_consumption_entry')?['agentName']}",
+                      "credits": "@{items('Apply_to_each_consumption_entry')?['totalCreditsUsed']}",
+                      "environmentId": "@{items('Apply_to_each_consumption_entry')?['environmentId']}"
+                    }
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Upsert_Credit_Consumption": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Parse_Credit_Report_Response": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_SyncSuccess_True": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "SyncSuccess",
+            "value": true
+          },
+          "runAfter": {
+            "Apply_to_each_consumption_entry": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Get_Billing_Policies": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Catch_API_Failure": {
+      "type": "Scope",
+      "actions": {
+        "Create_DataSyncFailure_Alert": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_alertlogs",
+              "item/gov_name": "Credit Consumption API Sync Failed",
+              "item/gov_alerttype": "DataSyncFailure",
+              "item/gov_severity": "High",
+              "item/gov_message": "Unable to retrieve credit consumption data from the Power Platform Licensing API. The API returned an authentication or authorization error. Please ensure the service principal has the required permissions, or use the manual CSV import process. Import credit reports via SharePoint: upload the downloaded CSV from the PPAC Billing page to the CopilotGovernance/CreditReports folder. Error details: @{result('Scope_-_Try_API_Sync')?[0]?['error']?['message']}",
+              "item/gov_createdon": "@variables('SyncTimestamp')",
+              "item/gov_isresolved": false
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Scope_-_Try_API_Sync": [
+          "Failed",
+          "TimedOut"
+        ]
+      }
+    },
+    "Scope_-_Update_Environment_Capacity_MTD": {
+      "type": "Scope",
+      "actions": {
+        "List_Environments_For_Capacity": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_environmentcapacities",
+              "$select": "gov_environmentcapacityid,gov_environmentid,gov_allocatedcredits"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Apply_to_each_environment_capacity": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_Environments_For_Capacity')?['body/value']",
+          "actions": {
+            "FetchXML_MTD_Consumption": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_creditconsumptions",
+                  "fetchXml": "<fetch aggregate='true'><entity name='gov_creditconsumption'><attribute name='gov_totalcredits' alias='mtd_total' aggregate='sum'/><filter><condition attribute='gov_environmentid' operator='eq' value='@{items('Apply_to_each_environment_capacity')?['gov_environmentid']}'/><condition attribute='gov_date' operator='on-or-after' value='@{formatDateTime(startOfMonth(utcNow()), 'yyyy-MM-dd')}'/></filter></entity></fetch>"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Update_MTD_Consumption": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_environmentcapacities",
+                  "recordId": "@items('Apply_to_each_environment_capacity')?['gov_environmentcapacityid']",
+                  "item/gov_consumedcredits": "@if(empty(first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total']), 0, first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total'])",
+                  "item/gov_lastupdated": "@variables('SyncTimestamp')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "FetchXML_MTD_Consumption": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Check_Overage_Condition": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@items('Apply_to_each_environment_capacity')?['gov_allocatedcredits']",
+                      0
+                    ]
+                  },
+                  {
+                    "greaterOrEquals": [
+                      "@mul(div(float(if(empty(first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total']), 0, first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total'])), float(items('Apply_to_each_environment_capacity')?['gov_allocatedcredits'])), 100)",
+                      "@float(parameters('gov_CapacityWarningThreshold (gov_CapacityWarningThreshold)'))"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Create_Overage_Alert": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "gov_alertlogs",
+                      "item/gov_name": "Credit Capacity Warning - @{items('Apply_to_each_environment_capacity')?['gov_environmentid']}",
+                      "item/gov_alerttype": "CapacityWarning",
+                      "item/gov_severity": "Critical",
+                      "item/gov_message": "Environment @{items('Apply_to_each_environment_capacity')?['gov_environmentid']} has consumed @{if(empty(first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total']), 0, first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total'])} of @{items('Apply_to_each_environment_capacity')?['gov_allocatedcredits']} allocated credits this month (@{mul(div(float(if(empty(first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total']), 0, first(outputs('FetchXML_MTD_Consumption')?['body/value'])?['mtd_total'])), float(items('Apply_to_each_environment_capacity')?['gov_allocatedcredits'])), 100)}%).",
+                      "item/gov_environmentid": "@items('Apply_to_each_environment_capacity')?['gov_environmentid']",
+                      "item/gov_createdon": "@variables('SyncTimestamp')",
+                      "item/gov_isresolved": false
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Update_MTD_Consumption": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "List_Environments_For_Capacity": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Scope_-_Try_API_Sync": [
+          "Succeeded"
+        ],
+        "Scope_-_Catch_API_Failure": [
+          "Succeeded",
+          "Skipped"
+        ]
+      }
+    },
+    "Scope_-_High_Consumption_Alerts": {
+      "type": "Scope",
+      "actions": {
+        "Condition_Has_HighConsumption_Agents": {
+          "type": "If",
+          "expression": {
+            "greater": [
+              "@length(variables('HighConsumptionAgents'))",
+              0
+            ]
+          },
+          "actions": {
+            "Apply_to_each_high_consumption_agent": {
+              "type": "Foreach",
+              "foreach": "@variables('HighConsumptionAgents')",
+              "actions": {
+                "Create_HighConsumption_Alert": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "gov_alertlogs",
+                      "item/gov_name": "High Credit Consumption - @{items('Apply_to_each_high_consumption_agent')?['agentName']}",
+                      "item/gov_alerttype": "HighConsumption",
+                      "item/gov_severity": "High",
+                      "item/gov_message": "Agent '@{items('Apply_to_each_high_consumption_agent')?['agentName']}' (ID: @{items('Apply_to_each_high_consumption_agent')?['agentId']}) consumed @{items('Apply_to_each_high_consumption_agent')?['credits']} credits yesterday, exceeding the threshold of @{parameters('gov_HighConsumptionThreshold (gov_HighConsumptionThreshold)')} credits.",
+                      "item/gov_agentid": "@items('Apply_to_each_high_consumption_agent')?['agentId']",
+                      "item/gov_environmentid": "@items('Apply_to_each_high_consumption_agent')?['environmentId']",
+                      "item/gov_createdon": "@variables('SyncTimestamp')",
+                      "item/gov_isresolved": false
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "runAfter": {}
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Scope_-_Update_Environment_Capacity_MTD": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_powerplatformforadmins": {
+      "connectionName": "shared_powerplatformforadmins",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_powerplatformforadmins",
+      "tier": "NotSpecified"
+    },
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    }
+  }
+}

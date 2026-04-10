@@ -1,0 +1,574 @@
+SettingsScreen As screen:
+    Fill: =SurfaceGray
+
+    OnVisible: |
+        =If(!varIsAdmin, Navigate(HomeScreen, ScreenTransition.Fade))
+
+    # ================================================================
+    # SIDEBAR NAVIGATION
+    # ================================================================
+    SidebarContainer_SE As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        SidebarHeader_SE As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon_SE As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+
+            AppBrandLabel_SE As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle_SE As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            PaddingLeft: =20
+            Height: =30
+
+        SidebarDivider_SE As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        NavHome_SE As button:
+            Text: ="  Dashboard"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(HomeScreen, ScreenTransition.Fade)
+
+        NavAgents_SE As button:
+            Text: ="  Agent Inventory"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+
+        NavCompliance_SE As button:
+            Text: ="  Compliance"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+        NavCredits_SE As button:
+            Text: ="  Credit Consumption"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(CreditScreen, ScreenTransition.Fade)
+
+        NavAlerts_SE As button:
+            Text: ="  Alerts"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+        SidebarNavSpacer_SE As container:
+            Height: =1
+            LayoutGrow: =1
+
+        NavSettings_SE As button:
+            Text: ="  Settings"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent_SE As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar_SE As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle_SE As label:
+                Text: ="Settings"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =200
+
+            TopBarSpacer_SE As container:
+                Width: =1
+                LayoutGrow: =1
+
+            AdminBadge As htmlViewer:
+                Width: =120
+                Height: =24
+                HtmlText: |
+                    ="<div style='background:#DFF6DD;color:#107C10;border-radius:12px;text-align:center;font-size:11px;line-height:24px;font-family:Segoe UI;font-weight:600;'>Governance Admin</div>"
+
+        # ============================================================
+        # SCROLLABLE BODY
+        # ============================================================
+        ScrollableBody_SE As container:
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            PaddingTop: =24
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingBottom: =28
+            LayoutGrow: =1
+            OverflowY: =Overflow.Scroll
+
+            # ========================================================
+            # NOTIFICATION SETTINGS
+            # ========================================================
+            NotificationSettingsPanel As container:
+                Fill: =SurfaceWhite
+                BorderRadius: =12
+                PaddingTop: =20
+                PaddingLeft: =24
+                PaddingRight: =24
+                PaddingBottom: =20
+                DropShadow: =DropShadow.Light
+                LayoutMode: =LayoutMode.Vertical
+                Height: =280
+
+                NotifSettingsTitle As label:
+                    Text: ="Notification Settings"
+                    Color: =TextPrimary
+                    Size: =16
+                    FontWeight: =FontWeight.Bold
+                    Height: =30
+
+                NotifSettingsDesc As label:
+                    Text: ="Configure how and where alert notifications are delivered."
+                    Color: =TextSecondary
+                    Size: =12
+                    Height: =24
+
+                NotifDivider As rectangle:
+                    Height: =1
+                    Fill: =BorderGray
+
+                # Teams Webhook URL
+                TeamsWebhookLabel As label:
+                    Text: ="Teams Webhook URL"
+                    Color: =TextPrimary
+                    Size: =12
+                    FontWeight: =FontWeight.Semibold
+                    Height: =28
+                    PaddingTop: =12
+
+                TeamsWebhookInput As textInput:
+                    Default: =""
+                    PlaceholderText: ="https://outlook.office.com/webhook/..."
+                    Width: =Parent.Width - 48
+                    Height: =38
+                    Size: =12
+                    BorderColor: =BorderGray
+                    BorderRadius: =6
+                    FocusBorderColor: =AccentBlue
+                    Color: =TextPrimary
+                    Fill: =SurfaceWhite
+                    PaddingLeft: =12
+
+                TeamsWebhookHint As label:
+                    Text: ="Incoming webhook URL for the Microsoft Teams channel where alerts should be posted."
+                    Color: =TextTertiary
+                    Size: =10
+                    Height: =20
+
+                # Admin Email Group
+                AdminEmailLabel As label:
+                    Text: ="Admin Email Distribution Group"
+                    Color: =TextPrimary
+                    Size: =12
+                    FontWeight: =FontWeight.Semibold
+                    Height: =28
+                    PaddingTop: =8
+
+                AdminEmailInput As textInput:
+                    Default: =""
+                    PlaceholderText: ="governance-admins@contoso.com"
+                    Width: =Parent.Width - 48
+                    Height: =38
+                    Size: =12
+                    BorderColor: =BorderGray
+                    BorderRadius: =6
+                    FocusBorderColor: =AccentBlue
+                    Color: =TextPrimary
+                    Fill: =SurfaceWhite
+                    PaddingLeft: =12
+
+                AdminEmailHint As label:
+                    Text: ="Email group for receiving critical and high-severity alert notifications."
+                    Color: =TextTertiary
+                    Size: =10
+                    Height: =20
+
+            # ========================================================
+            # THRESHOLD SETTINGS
+            # ========================================================
+            ThresholdSettingsPanel As container:
+                Fill: =SurfaceWhite
+                BorderRadius: =12
+                PaddingTop: =20
+                PaddingLeft: =24
+                PaddingRight: =24
+                PaddingBottom: =20
+                DropShadow: =DropShadow.Light
+                LayoutMode: =LayoutMode.Vertical
+                Height: =320
+                PaddingTop: =16
+
+                ThresholdTitle As label:
+                    Text: ="Threshold Configuration"
+                    Color: =TextPrimary
+                    Size: =16
+                    FontWeight: =FontWeight.Bold
+                    Height: =30
+
+                ThresholdDesc As label:
+                    Text: ="Set thresholds that determine when alerts are triggered."
+                    Color: =TextSecondary
+                    Size: =12
+                    Height: =24
+
+                ThresholdDivider As rectangle:
+                    Height: =1
+                    Fill: =BorderGray
+
+                # Capacity Warning Threshold
+                CapWarningRow As container:
+                    Height: =70
+                    LayoutMode: =LayoutMode.Vertical
+                    PaddingTop: =12
+
+                    CapWarningLabel As label:
+                        Text: ="Capacity Warning Threshold (%)"
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+
+                    CapWarningInput As textInput:
+                        Default: ="80"
+                        Width: =120
+                        Height: =38
+                        Size: =12
+                        BorderColor: =BorderGray
+                        BorderRadius: =6
+                        FocusBorderColor: =AccentBlue
+                        Format: =TextFormat.Number
+                        Color: =TextPrimary
+                        Fill: =SurfaceWhite
+                        PaddingLeft: =12
+
+                # High Consumption Threshold
+                HighConsRow As container:
+                    Height: =70
+                    LayoutMode: =LayoutMode.Vertical
+                    PaddingTop: =8
+
+                    HighConsLabel As label:
+                        Text: ="High Consumption Threshold (credits/day)"
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+
+                    HighConsInput As textInput:
+                        Default: ="1000"
+                        Width: =120
+                        Height: =38
+                        Size: =12
+                        BorderColor: =BorderGray
+                        BorderRadius: =6
+                        FocusBorderColor: =AccentBlue
+                        Format: =TextFormat.Number
+                        Color: =TextPrimary
+                        Fill: =SurfaceWhite
+                        PaddingLeft: =12
+
+                # Compliance Score Target
+                CompTargetRow As container:
+                    Height: =70
+                    LayoutMode: =LayoutMode.Vertical
+                    PaddingTop: =8
+
+                    CompTargetLabel As label:
+                        Text: ="Compliance Score Target (%)"
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+
+                    CompTargetInput As textInput:
+                        Default: ="90"
+                        Width: =120
+                        Height: =38
+                        Size: =12
+                        BorderColor: =BorderGray
+                        BorderRadius: =6
+                        FocusBorderColor: =AccentBlue
+                        Format: =TextFormat.Number
+                        Color: =TextPrimary
+                        Fill: =SurfaceWhite
+                        PaddingLeft: =12
+
+            # ========================================================
+            # SHAREPOINT SETTINGS
+            # ========================================================
+            SharePointSettingsPanel As container:
+                Fill: =SurfaceWhite
+                BorderRadius: =12
+                PaddingTop: =20
+                PaddingLeft: =24
+                PaddingRight: =24
+                PaddingBottom: =20
+                DropShadow: =DropShadow.Light
+                LayoutMode: =LayoutMode.Vertical
+                Height: =200
+                PaddingTop: =16
+
+                SPTitle As label:
+                    Text: ="SharePoint Integration"
+                    Color: =TextPrimary
+                    Size: =16
+                    FontWeight: =FontWeight.Bold
+                    Height: =30
+
+                SPDesc As label:
+                    Text: ="Configure the SharePoint site used for credit report CSV imports."
+                    Color: =TextSecondary
+                    Size: =12
+                    Height: =24
+
+                SPDivider As rectangle:
+                    Height: =1
+                    Fill: =BorderGray
+
+                SPSiteLabel As label:
+                    Text: ="SharePoint Site URL"
+                    Color: =TextPrimary
+                    Size: =12
+                    FontWeight: =FontWeight.Semibold
+                    Height: =28
+                    PaddingTop: =12
+
+                SPSiteInput As textInput:
+                    Default: =""
+                    PlaceholderText: ="https://contoso.sharepoint.com/sites/governance"
+                    Width: =Parent.Width - 48
+                    Height: =38
+                    Size: =12
+                    BorderColor: =BorderGray
+                    BorderRadius: =6
+                    FocusBorderColor: =AccentBlue
+                    Color: =TextPrimary
+                    Fill: =SurfaceWhite
+                    PaddingLeft: =12
+
+                SPFolderLabel As label:
+                    Text: ="Credit Reports Folder Path"
+                    Color: =TextPrimary
+                    Size: =12
+                    FontWeight: =FontWeight.Semibold
+                    Height: =28
+                    PaddingTop: =8
+
+                SPFolderInput As textInput:
+                    Default: ="CopilotGovernance/CreditReports"
+                    Width: =Parent.Width - 48
+                    Height: =38
+                    Size: =12
+                    BorderColor: =BorderGray
+                    BorderRadius: =6
+                    FocusBorderColor: =AccentBlue
+                    Color: =TextPrimary
+                    Fill: =SurfaceWhite
+                    PaddingLeft: =12
+
+            # ========================================================
+            # SAVE BUTTON
+            # ========================================================
+            SaveSettingsRow As container:
+                Height: =60
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Center
+
+                SaveSettingsBtn As button:
+                    Text: ="Save Settings"
+                    Fill: =AccentBlue
+                    Color: =SurfaceWhite
+                    BorderColor: =Color.Transparent
+                    Width: =140
+                    Height: =40
+                    Size: =13
+                    BorderRadius: =6
+                    FontWeight: =FontWeight.Semibold
+                    OnSelect: |
+                        =Notify("Settings saved successfully", NotificationType.Success, 2000)
+
+                SaveSettingsSpacer As container:
+                    Width: =16
+
+                ResetDefaultsBtn As button:
+                    Text: ="Reset Defaults"
+                    Fill: =Color.Transparent
+                    Color: =TextSecondary
+                    BorderColor: =BorderGray
+                    Width: =130
+                    Height: =40
+                    Size: =13
+                    BorderRadius: =6
+                    BorderThickness: =1
+                    OnSelect: |
+                        =Reset(CapWarningInput);
+                        Reset(HighConsInput);
+                        Reset(CompTargetInput);
+                        Reset(SPFolderInput);
+                        Notify("Settings reset to defaults", NotificationType.Information, 2000)
+
+            # ========================================================
+            # SYSTEM INFO
+            # ========================================================
+            SystemInfoPanel As container:
+                Fill: =SurfaceWhite
+                BorderRadius: =12
+                PaddingTop: =20
+                PaddingLeft: =24
+                PaddingRight: =24
+                PaddingBottom: =20
+                DropShadow: =DropShadow.Light
+                LayoutMode: =LayoutMode.Vertical
+                Height: =160
+                PaddingTop: =16
+
+                SysInfoTitle As label:
+                    Text: ="System Information"
+                    Color: =TextPrimary
+                    Size: =16
+                    FontWeight: =FontWeight.Bold
+                    Height: =30
+
+                SysInfoDivider As rectangle:
+                    Height: =1
+                    Fill: =BorderGray
+
+                SysVersionRow As container:
+                    Height: =28
+                    LayoutMode: =LayoutMode.Horizontal
+                    LayoutAlignItems: =LayoutAlignItems.Center
+                    PaddingTop: =8
+
+                    SysVersionLabel As label:
+                        Text: ="Solution Version:"
+                        Color: =TextSecondary
+                        Size: =12
+                        Width: =160
+
+                    SysVersionValue As label:
+                        Text: ="1.0.0.0"
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Width: =200
+
+                SysLastSyncRow As container:
+                    Height: =28
+                    LayoutMode: =LayoutMode.Horizontal
+                    LayoutAlignItems: =LayoutAlignItems.Center
+
+                    SysLastSyncLabel As label:
+                        Text: ="Last Data Sync:"
+                        Color: =TextSecondary
+                        Size: =12
+                        Width: =160
+
+                    SysLastSyncValue As label:
+                        Text: =SyncStatusText
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Width: =200
+
+                SysUserRow As container:
+                    Height: =28
+                    LayoutMode: =LayoutMode.Horizontal
+                    LayoutAlignItems: =LayoutAlignItems.Center
+
+                    SysUserLabel As label:
+                        Text: ="Current User:"
+                        Color: =TextSecondary
+                        Size: =12
+                        Width: =160
+
+                    SysUserValue As label:
+                        Text: =varCurrentUser.FullName & " (" & varCurrentUser.Email & ")"
+                        Color: =TextPrimary
+                        Size: =12
+                        FontWeight: =FontWeight.Semibold
+                        Width: =400

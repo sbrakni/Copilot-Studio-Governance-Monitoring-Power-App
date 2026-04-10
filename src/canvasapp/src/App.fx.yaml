@@ -1,0 +1,212 @@
+App As appinfo:
+    OnStart: |
+        =// ============================================================
+        // Copilot Studio Governance Dashboard - App Initialization
+        // ============================================================
+
+        // Load data concurrently for fast startup
+        Concurrent(
+            // Load tenant summaries for last 90 days (dashboard charts)
+            ClearCollect(
+                colTenantSummary,
+                SortByColumns(
+                    Filter(
+                        gov_tenantsummaries,
+                        gov_date >= DateAdd(Today(), -90, TimeUnit.Days)
+                    ),
+                    "gov_date",
+                    SortOrder.Descending
+                )
+            ),
+            // Load recent alerts for the notification panel
+            ClearCollect(
+                colRecentAlerts,
+                FirstN(
+                    SortByColumns(
+                        gov_alertlogs,
+                        "createdon",
+                        SortOrder.Descending
+                    ),
+                    10
+                )
+            ),
+            // Load all environments for filter dropdowns
+            ClearCollect(colEnvironments, gov_environmentcapacities),
+            // Load compliance rules reference data
+            ClearCollect(colComplianceRules, gov_compliancerules),
+            // Determine if current user is a Governance Admin
+            Set(
+                varIsAdmin,
+                CountRows(
+                    Filter(
+                        Office365Users.SearchUser(
+                            {searchTerm: User().Email, top: 1}
+                        ),
+                        Mail = User().Email
+                    )
+                ) > 0
+            ),
+            // Cache current user info
+            Set(varCurrentUser, User()),
+            // Get the most recent sync timestamp
+            Set(
+                varLastSyncTime,
+                First(
+                    SortByColumns(
+                        gov_tenantsummaries,
+                        "gov_date",
+                        SortOrder.Descending
+                    )
+                ).gov_date
+            )
+        );
+
+        // Set latest summary record for KPI cards
+        Set(varLatestSummary, First(colTenantSummary));
+
+        // Initialize UI state variables
+        Set(varSelectedEnvironment, "All");
+        Set(varIsLoading, false);
+        Set(varSelectedTab, "Overview");
+        Set(varCreditPeriodDays, 30);
+        Set(varShowSidebar, true);
+
+        // Build environment dropdown options with "All" prepended
+        ClearCollect(
+            colEnvironmentOptions,
+            {Value: "All", EnvironmentId: ""}
+        );
+        ForAll(
+            colEnvironments,
+            Collect(
+                colEnvironmentOptions,
+                {Value: ThisRecord.gov_environmentname, EnvironmentId: ThisRecord.gov_environmentid}
+            )
+        );
+
+    Formulas: |
+        =// ============================================================
+        // Named Formulas - Recalculated automatically
+        // ============================================================
+
+        // Color theme constants
+        NavyPrimary       = ColorValue("#1B2A4A");
+        NavyDark          = ColorValue("#0F1D33");
+        AccentBlue        = ColorValue("#0078D4");
+        AccentBlueDark    = ColorValue("#005A9E");
+        AccentBlueLight   = ColorValue("#DEECF9");
+        SurfaceWhite      = ColorValue("#FFFFFF");
+        SurfaceGray       = ColorValue("#F3F2F1");
+        SurfaceGrayMedium = ColorValue("#EDEBE9");
+        BorderGray        = ColorValue("#E1DFDD");
+        TextPrimary       = ColorValue("#323130");
+        TextSecondary     = ColorValue("#605E5C");
+        TextTertiary      = ColorValue("#A19F9D");
+        StatusGreen       = ColorValue("#107C10");
+        StatusYellow      = ColorValue("#FFB900");
+        StatusRed         = ColorValue("#D13438");
+        StatusOrange      = ColorValue("#FF8C00");
+        StatusBlue        = ColorValue("#0078D4");
+
+        // Compliance score color derivation
+        ComplianceScoreColor =
+            If(
+                IsBlank(varLatestSummary),
+                TextTertiary,
+                varLatestSummary.gov_compliancescore >= 90,
+                StatusGreen,
+                varLatestSummary.gov_compliancescore >= 70,
+                StatusYellow,
+                StatusRed
+            );
+
+        // Count unread / unacknowledged alerts
+        UnreadAlertCount =
+            CountRows(
+                Filter(
+                    colRecentAlerts,
+                    gov_status <> "Acknowledged" && gov_status <> "Resolved"
+                )
+            );
+
+        // Current month credit totals
+        CurrentMonthCreditsUsed =
+            Sum(
+                Filter(
+                    colTenantSummary,
+                    Month(gov_date) = Month(Today()) && Year(gov_date) = Year(Today())
+                ),
+                gov_totalbilledcredits
+            );
+
+        CurrentMonthCreditsAllocated =
+            If(
+                !IsEmpty(colEnvironments),
+                Sum(colEnvironments, gov_allocatedcredits),
+                0
+            );
+
+        CreditUtilizationPct =
+            If(
+                CurrentMonthCreditsAllocated > 0,
+                Round(CurrentMonthCreditsUsed / CurrentMonthCreditsAllocated * 100, 1),
+                0
+            );
+
+        CreditUtilizationColor =
+            If(
+                CreditUtilizationPct >= 90,
+                StatusRed,
+                CreditUtilizationPct >= 75,
+                StatusYellow,
+                StatusGreen
+            );
+
+        // Count agents by compliance status (from latest summary)
+        TotalAgentCount =
+            Coalesce(varLatestSummary.gov_totalagents, 0);
+
+        PublishedAgentCount =
+            Coalesce(varLatestSummary.gov_publishedagents, 0);
+
+        AutonomousAgentCount =
+            Coalesce(varLatestSummary.gov_autonomousagents, 0);
+
+        ActiveViolationCount =
+            Coalesce(varLatestSummary.gov_activeviolations, 0);
+
+        EnvironmentCount =
+            CountRows(colEnvironments);
+
+        // Time-ago helper: minutes since last sync
+        MinutesSinceSync =
+            If(
+                IsBlank(varLastSyncTime),
+                -1,
+                DateDiff(varLastSyncTime, Now(), TimeUnit.Minutes)
+            );
+
+        SyncStatusText =
+            If(
+                MinutesSinceSync < 0,
+                "Never synced",
+                MinutesSinceSync < 60,
+                Text(MinutesSinceSync, "0") & " min ago",
+                MinutesSinceSync < 1440,
+                Text(RoundDown(MinutesSinceSync / 60, 0), "0") & " hr ago",
+                Text(RoundDown(MinutesSinceSync / 1440, 0), "0") & " days ago"
+            );
+
+    BackEnabled: =false
+    OnError: |
+        =// Log errors to console and show notification
+        Notify(
+            "An error occurred: " & FirstError.Message,
+            NotificationType.Error,
+            4000
+        )
+
+    Properties:
+        DisplayName: ="Copilot Studio Governance Dashboard"
+        Description: ="Comprehensive governance and monitoring dashboard for Microsoft Copilot Studio agents across the tenant."
+        AppVersion: ="1.0.0"

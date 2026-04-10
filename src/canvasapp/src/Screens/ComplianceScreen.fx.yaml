@@ -1,0 +1,669 @@
+ComplianceScreen As screen:
+    Fill: =SurfaceGray
+
+    OnVisible: |
+        =Set(varComplianceLoading, true);
+        ClearCollect(
+            colViolations,
+            SortByColumns(
+                gov_complianceviolations,
+                "createdon",
+                SortOrder.Descending
+            )
+        );
+        ClearCollect(colComplianceRules, gov_compliancerules);
+        Set(varViolationFilter, "All");
+        Set(varComplianceLoading, false)
+
+    # ================================================================
+    # SIDEBAR NAVIGATION
+    # ================================================================
+    SidebarContainer_CO As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        SidebarHeader_CO As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon_CO As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+
+            AppBrandLabel_CO As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle_CO As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            PaddingLeft: =20
+            Height: =30
+
+        SidebarDivider_CO As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        NavHome_CO As button:
+            Text: ="  Dashboard"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(HomeScreen, ScreenTransition.Fade)
+
+        NavAgents_CO As button:
+            Text: ="  Agent Inventory"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+
+        NavCompliance_CO As button:
+            Text: ="  Compliance"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+
+        NavCredits_CO As button:
+            Text: ="  Credit Consumption"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(CreditScreen, ScreenTransition.Fade)
+
+        NavAlerts_CO As button:
+            Text: ="  Alerts"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent_CO As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar_CO As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle_CO As label:
+                Text: ="Compliance Center"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =250
+
+            TopBarSpacer_CO As container:
+                Width: =1
+                LayoutGrow: =1
+
+            RunEvalBtn As button:
+                Text: ="Run Evaluation"
+                Fill: =AccentBlue
+                Color: =SurfaceWhite
+                BorderColor: =Color.Transparent
+                Width: =130
+                Height: =36
+                Size: =12
+                BorderRadius: =6
+                Visible: =varIsAdmin
+                OnSelect: |
+                    =Notify("Compliance evaluation triggered. Results will appear shortly.", NotificationType.Information, 3000)
+
+        # ============================================================
+        # SCROLLABLE BODY
+        # ============================================================
+        ScrollableBody_CO As container:
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            PaddingTop: =24
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingBottom: =28
+            LayoutGrow: =1
+            OverflowY: =Overflow.Scroll
+
+            # ========================================================
+            # KPI CARDS ROW
+            # ========================================================
+            CompKPIRow As container:
+                Height: =110
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+
+                CardCompScore As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblCompScoreTitle As label:
+                        Text: ="Compliance Score"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblCompScoreValue As label:
+                        Text: =Text(Coalesce(varLatestSummary.gov_compliancescore, 0), "0") & "%"
+                        Color: =ComplianceScoreColor
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CompScoreBar As rectangle:
+                        Height: =6
+                        Width: =Parent.Width - 40
+                        Fill: =SurfaceGrayMedium
+                        BorderRadius: =3
+
+                    CompScoreBarFill As rectangle:
+                        Height: =6
+                        Width: =(Parent.Width - 40) * Coalesce(varLatestSummary.gov_compliancescore, 0) / 100
+                        Fill: =ComplianceScoreColor
+                        BorderRadius: =3
+                        Y: =CompScoreBar.Y
+
+                CardOpenViolations As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblOpenViolTitle As label:
+                        Text: ="Open Violations"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblOpenViolValue As label:
+                        Text: =Text(CountRows(Filter(colViolations, gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Open)))
+                        Color: =If(CountRows(Filter(colViolations, gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Open)) > 0, StatusRed, StatusGreen)
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblOpenViolSub As label:
+                        Text: ="Requiring attention"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                CardCriticalViol As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblCritViolTitle As label:
+                        Text: ="Critical Violations"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblCritViolValue As label:
+                        Text: |
+                            =Text(
+                                CountRows(
+                                    Filter(
+                                        colViolations,
+                                        gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Open
+                                        && gov_complianceruleid.gov_severity = 'gov_severity (Compliance Rules)'.Critical
+                                    )
+                                )
+                            )
+                        Color: =StatusRed
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblCritViolSub As label:
+                        Text: ="Immediate action required"
+                        Color: =StatusRed
+                        Size: =10
+                        Height: =18
+
+                CardActiveRules As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblActiveRulesTitle As label:
+                        Text: ="Active Rules"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblActiveRulesValue As label:
+                        Text: =Text(CountRows(Filter(colComplianceRules, gov_isactive = true)))
+                        Color: =AccentBlue
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblActiveRulesSub As label:
+                        Text: ="Evaluating agent compliance"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+            # ========================================================
+            # COMPLIANCE RULES TABLE
+            # ========================================================
+            RulesSection As container:
+                Height: =320
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+
+                RulesPanel As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+                    LayoutGrow: =1
+
+                    RulesPanelHeader As container:
+                        Height: =36
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+
+                        RulesPanelTitle As label:
+                            Text: ="Compliance Rules"
+                            Color: =TextPrimary
+                            Size: =14
+                            FontWeight: =FontWeight.Semibold
+                            Width: =200
+
+                        RulesHeaderSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        RulesCountLabel As label:
+                            Text: =Text(CountRows(colComplianceRules)) & " rules"
+                            Color: =TextSecondary
+                            Size: =11
+                            Width: =80
+                            Align: =Align.Right
+
+                    galRules As gallery.galVertical:
+                        Items: =SortByColumns(colComplianceRules, "gov_severity", SortOrder.Ascending)
+                        TemplateSize: =56
+                        Height: =260
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        RuleSeverityDot As circle:
+                            Width: =12
+                            Height: =12
+                            X: =0
+                            Y: =12
+                            Fill: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    'gov_severity (Compliance Rules)'.Critical, StatusRed,
+                                    'gov_severity (Compliance Rules)'.Warning, StatusYellow,
+                                    'gov_severity (Compliance Rules)'.Info, AccentBlue,
+                                    TextTertiary
+                                )
+
+                        RuleNameLabel As label:
+                            Text: =ThisItem.gov_name
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            X: =22
+                            Y: =4
+                            Width: =Parent.TemplateWidth - 280
+                            Height: =22
+
+                        RuleTypeLabel As label:
+                            Text: |
+                                =Switch(
+                                    ThisItem.gov_ruletype,
+                                    'gov_ruletype (Compliance Rules)'.Authentication, "Authentication",
+                                    'gov_ruletype (Compliance Rules)'.DataLoss, "Data Loss",
+                                    'gov_ruletype (Compliance Rules)'.KnowledgeSource, "Knowledge",
+                                    'gov_ruletype (Compliance Rules)'.Channel, "Channel",
+                                    'gov_ruletype (Compliance Rules)'.Connector, "Connector",
+                                    "Other"
+                                )
+                            Color: =TextSecondary
+                            Size: =10
+                            X: =22
+                            Y: =28
+                            Width: =120
+                            Height: =18
+
+                        RuleSeverityLabel As label:
+                            Text: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    'gov_severity (Compliance Rules)'.Critical, "Critical",
+                                    'gov_severity (Compliance Rules)'.Warning, "Warning",
+                                    'gov_severity (Compliance Rules)'.Info, "Info",
+                                    "Unknown"
+                                )
+                            Color: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    'gov_severity (Compliance Rules)'.Critical, StatusRed,
+                                    'gov_severity (Compliance Rules)'.Warning, StatusYellow,
+                                    'gov_severity (Compliance Rules)'.Info, AccentBlue,
+                                    TextTertiary
+                                )
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Width: =70
+                            Height: =22
+                            X: =Parent.TemplateWidth - 160
+                            Y: =8
+                            Align: =Align.Center
+
+                        RuleActiveIndicator As label:
+                            Text: =If(ThisItem.gov_isactive, "Active", "Inactive")
+                            Color: =If(ThisItem.gov_isactive, StatusGreen, TextTertiary)
+                            Size: =10
+                            Width: =60
+                            Height: =22
+                            X: =Parent.TemplateWidth - 70
+                            Y: =8
+                            Align: =Align.Right
+
+                        RuleDivider As rectangle:
+                            Height: =1
+                            Width: =Parent.TemplateWidth
+                            Fill: =BorderGray
+                            Y: =Parent.TemplateHeight - 1
+
+            # ========================================================
+            # VIOLATIONS LIST
+            # ========================================================
+            ViolationsSection As container:
+                Height: =420
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+
+                ViolationsPanel As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+                    LayoutGrow: =1
+
+                    ViolationsPanelHeader As container:
+                        Height: =36
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =8
+
+                        ViolationsPanelTitle As label:
+                            Text: ="Compliance Violations"
+                            Color: =TextPrimary
+                            Size: =14
+                            FontWeight: =FontWeight.Semibold
+                            Width: =200
+
+                        # Status filter buttons
+                        btnViolAll As button:
+                            Text: ="All"
+                            Width: =50
+                            Height: =30
+                            Size: =10
+                            Fill: =If(varViolationFilter = "All", AccentBlue, SurfaceWhite)
+                            Color: =If(varViolationFilter = "All", SurfaceWhite, TextSecondary)
+                            BorderColor: =BorderGray
+                            BorderRadius: =6
+                            OnSelect: =Set(varViolationFilter, "All")
+
+                        btnViolOpen As button:
+                            Text: ="Open"
+                            Width: =60
+                            Height: =30
+                            Size: =10
+                            Fill: =If(varViolationFilter = "Open", StatusRed, SurfaceWhite)
+                            Color: =If(varViolationFilter = "Open", SurfaceWhite, TextSecondary)
+                            BorderColor: =BorderGray
+                            BorderRadius: =6
+                            OnSelect: =Set(varViolationFilter, "Open")
+
+                        btnViolAck As button:
+                            Text: ="Acknowledged"
+                            Width: =100
+                            Height: =30
+                            Size: =10
+                            Fill: =If(varViolationFilter = "Acknowledged", StatusYellow, SurfaceWhite)
+                            Color: =If(varViolationFilter = "Acknowledged", SurfaceWhite, TextSecondary)
+                            BorderColor: =BorderGray
+                            BorderRadius: =6
+                            OnSelect: =Set(varViolationFilter, "Acknowledged")
+
+                        btnViolResolved As button:
+                            Text: ="Resolved"
+                            Width: =75
+                            Height: =30
+                            Size: =10
+                            Fill: =If(varViolationFilter = "Resolved", StatusGreen, SurfaceWhite)
+                            Color: =If(varViolationFilter = "Resolved", SurfaceWhite, TextSecondary)
+                            BorderColor: =BorderGray
+                            BorderRadius: =6
+                            OnSelect: =Set(varViolationFilter, "Resolved")
+
+                    galViolations As gallery.galVertical:
+                        Items: |
+                            =SortByColumns(
+                                Filter(
+                                    colViolations,
+                                    varViolationFilter = "All"
+                                    || (varViolationFilter = "Open" && gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Open)
+                                    || (varViolationFilter = "Acknowledged" && gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Acknowledged)
+                                    || (varViolationFilter = "Resolved" && gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Resolved)
+                                ),
+                                "createdon",
+                                SortOrder.Descending
+                            )
+                        TemplateSize: =72
+                        Height: =340
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        ViolSeverityBar As rectangle:
+                            Width: =4
+                            Height: =Parent.TemplateHeight - 12
+                            X: =0
+                            Y: =6
+                            BorderRadius: =2
+                            Fill: |
+                                =Switch(
+                                    ThisItem.gov_complianceruleid.gov_severity,
+                                    'gov_severity (Compliance Rules)'.Critical, StatusRed,
+                                    'gov_severity (Compliance Rules)'.Warning, StatusYellow,
+                                    AccentBlue
+                                )
+
+                        ViolAgentName As label:
+                            Text: =ThisItem.gov_agentid.gov_name
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            X: =14
+                            Y: =6
+                            Width: =Parent.TemplateWidth - 260
+                            Height: =22
+
+                        ViolRuleName As label:
+                            Text: =ThisItem.gov_complianceruleid.gov_name
+                            Color: =TextSecondary
+                            Size: =10
+                            X: =14
+                            Y: =28
+                            Width: =Parent.TemplateWidth - 260
+                            Height: =18
+
+                        ViolDate As label:
+                            Text: =Text(ThisItem.createdon, "mmm dd, yyyy")
+                            Color: =TextTertiary
+                            Size: =10
+                            X: =14
+                            Y: =48
+                            Width: =150
+                            Height: =18
+
+                        ViolStatusBadge As htmlViewer:
+                            Width: =100
+                            Height: =24
+                            X: =Parent.TemplateWidth - 110
+                            Y: =12
+                            HtmlText: |
+                                =With(
+                                    {
+                                        sText: Switch(
+                                            ThisItem.gov_violationstatus,
+                                            'gov_violationstatus (Compliance Violations)'.Open, "Open",
+                                            'gov_violationstatus (Compliance Violations)'.Acknowledged, "Acknowledged",
+                                            'gov_violationstatus (Compliance Violations)'.Resolved, "Resolved",
+                                            'gov_violationstatus (Compliance Violations)'.Suppressed, "Suppressed",
+                                            "Unknown"
+                                        ),
+                                        sBg: Switch(
+                                            ThisItem.gov_violationstatus,
+                                            'gov_violationstatus (Compliance Violations)'.Open, "#FDE7E9",
+                                            'gov_violationstatus (Compliance Violations)'.Acknowledged, "#FFF4CE",
+                                            'gov_violationstatus (Compliance Violations)'.Resolved, "#DFF6DD",
+                                            "#F3F2F1"
+                                        ),
+                                        sFg: Switch(
+                                            ThisItem.gov_violationstatus,
+                                            'gov_violationstatus (Compliance Violations)'.Open, "#D13438",
+                                            'gov_violationstatus (Compliance Violations)'.Acknowledged, "#797673",
+                                            'gov_violationstatus (Compliance Violations)'.Resolved, "#107C10",
+                                            "#605E5C"
+                                        )
+                                    },
+                                    "<div style='background:" & sBg & ";color:" & sFg & ";border-radius:12px;text-align:center;font-size:10px;line-height:24px;font-family:Segoe UI;font-weight:600;padding:0 8px;'>"
+                                    & sText & "</div>"
+                                )
+
+                        ViolAckBtn As button:
+                            Text: ="Acknowledge"
+                            X: =Parent.TemplateWidth - 110
+                            Y: =42
+                            Width: =100
+                            Height: =24
+                            Size: =9
+                            Fill: =Color.Transparent
+                            Color: =AccentBlue
+                            BorderColor: =AccentBlue
+                            BorderRadius: =4
+                            BorderThickness: =1
+                            Visible: =ThisItem.gov_violationstatus = 'gov_violationstatus (Compliance Violations)'.Open
+                            OnSelect: |
+                                =Patch(
+                                    gov_complianceviolations,
+                                    ThisItem,
+                                    {gov_violationstatus: 'gov_violationstatus (Compliance Violations)'.Acknowledged}
+                                );
+                                Notify("Violation acknowledged", NotificationType.Success, 2000)
+
+                        ViolDivider As rectangle:
+                            Height: =1
+                            Width: =Parent.TemplateWidth
+                            Fill: =BorderGray
+                            Y: =Parent.TemplateHeight - 1
+
+                    ViolEmptyState As label:
+                        Text: ="No violations found matching the selected filter."
+                        Color: =TextTertiary
+                        Size: =12
+                        Align: =Align.Center
+                        Height: =40
+                        Visible: =IsEmpty(galViolations.AllItems)

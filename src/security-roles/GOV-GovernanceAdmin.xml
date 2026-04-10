@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RoleDefinitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!--
+    Security Role: GOV - Governance Admin
+    Solution: Copilot Studio Governance & Monitoring
+    Description: Full administrative access to all governance tables,
+                 environment variables, and cloud flows.
+    Scope: Organization-level privileges on all gov_ entities.
+  -->
+  <Role name="GOV - Governance Admin" id="{00000000-0000-0000-0000-000000000001}">
+    <LocalizedNames>
+      <LocalizedName description="GOV - Governance Admin" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Full administrative access to all Copilot Studio Governance tables, environment variables, and cloud flows. Grants organization-level Create, Read, Write, Delete, Append, and AppendTo on all gov_ entities." languagecode="1033" />
+    </Descriptions>
+
+    <RolePrivileges>
+      <!-- ============================================================ -->
+      <!-- gov_agentinventory - Agent Inventory                         -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_agentinventory" level="Organization" />
+      <RolePrivilege name="prvReadgov_agentinventory" level="Organization" />
+      <RolePrivilege name="prvWritegov_agentinventory" level="Organization" />
+      <RolePrivilege name="prvDeletegov_agentinventory" level="Organization" />
+      <RolePrivilege name="prvAppendgov_agentinventory" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_agentinventory" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_creditconsumption - Credit Consumption                   -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_creditconsumption" level="Organization" />
+      <RolePrivilege name="prvReadgov_creditconsumption" level="Organization" />
+      <RolePrivilege name="prvWritegov_creditconsumption" level="Organization" />
+      <RolePrivilege name="prvDeletegov_creditconsumption" level="Organization" />
+      <RolePrivilege name="prvAppendgov_creditconsumption" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_creditconsumption" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_environmentcapacity - Environment Capacity               -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_environmentcapacity" level="Organization" />
+      <RolePrivilege name="prvReadgov_environmentcapacity" level="Organization" />
+      <RolePrivilege name="prvWritegov_environmentcapacity" level="Organization" />
+      <RolePrivilege name="prvDeletegov_environmentcapacity" level="Organization" />
+      <RolePrivilege name="prvAppendgov_environmentcapacity" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_environmentcapacity" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_compliancerule - Compliance Rule                         -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_compliancerule" level="Organization" />
+      <RolePrivilege name="prvReadgov_compliancerule" level="Organization" />
+      <RolePrivilege name="prvWritegov_compliancerule" level="Organization" />
+      <RolePrivilege name="prvDeletegov_compliancerule" level="Organization" />
+      <RolePrivilege name="prvAppendgov_compliancerule" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_compliancerule" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_complianceviolation - Compliance Violation               -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvReadgov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvWritegov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvDeletegov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvAppendgov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_complianceviolation" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_alertlog - Alert Log                                     -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_alertlog" level="Organization" />
+      <RolePrivilege name="prvReadgov_alertlog" level="Organization" />
+      <RolePrivilege name="prvWritegov_alertlog" level="Organization" />
+      <RolePrivilege name="prvDeletegov_alertlog" level="Organization" />
+      <RolePrivilege name="prvAppendgov_alertlog" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_alertlog" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_tenantsummary - Tenant Summary                           -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreategov_tenantsummary" level="Organization" />
+      <RolePrivilege name="prvReadgov_tenantsummary" level="Organization" />
+      <RolePrivilege name="prvWritegov_tenantsummary" level="Organization" />
+      <RolePrivilege name="prvDeletegov_tenantsummary" level="Organization" />
+      <RolePrivilege name="prvAppendgov_tenantsummary" level="Organization" />
+      <RolePrivilege name="prvAppendTogov_tenantsummary" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Workflow / Cloud Flow Privileges                             -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadWorkflow" level="Organization" />
+      <RolePrivilege name="prvExecuteWorkflow" level="Organization" />
+      <RolePrivilege name="prvCreateWorkflow" level="Organization" />
+      <RolePrivilege name="prvWriteWorkflow" level="Organization" />
+      <RolePrivilege name="prvDeleteWorkflow" level="Organization" />
+      <RolePrivilege name="prvAppendWorkflow" level="Organization" />
+      <RolePrivilege name="prvAppendToWorkflow" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Process (Background Workflow) Privileges                     -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadProcess" level="Organization" />
+      <RolePrivilege name="prvExecuteProcess" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Environment Variable Definition - Read/Write                 -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreateenvironmentvariabledefinition" level="Organization" />
+      <RolePrivilege name="prvReadenvironmentvariabledefinition" level="Organization" />
+      <RolePrivilege name="prvWriteenvironmentvariabledefinition" level="Organization" />
+      <RolePrivilege name="prvDeleteenvironmentvariabledefinition" level="Organization" />
+      <RolePrivilege name="prvAppendenvironmentvariabledefinition" level="Organization" />
+      <RolePrivilege name="prvAppendToenvironmentvariabledefinition" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Environment Variable Value - Read/Write                      -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvCreateenvironmentvariablevalue" level="Organization" />
+      <RolePrivilege name="prvReadenvironmentvariablevalue" level="Organization" />
+      <RolePrivilege name="prvWriteenvironmentvariablevalue" level="Organization" />
+      <RolePrivilege name="prvDeleteenvironmentvariablevalue" level="Organization" />
+      <RolePrivilege name="prvAppendenvironmentvariablevalue" level="Organization" />
+      <RolePrivilege name="prvAppendToenvironmentvariablevalue" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Core Platform Privileges (minimum required)                  -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadUserSettings" level="Basic" />
+      <RolePrivilege name="prvWriteUserSettings" level="Basic" />
+      <RolePrivilege name="prvReadUser" level="Organization" />
+      <RolePrivilege name="prvReadRole" level="Organization" />
+      <RolePrivilege name="prvReadOrganization" level="Organization" />
+    </RolePrivileges>
+  </Role>
+</RoleDefinitions>

@@ -1,0 +1,716 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Button",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "EvaluationScope": {
+              "title": "Evaluation Scope",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "description": "All or SingleAgent",
+              "x-ms-content-hint": "TEXT"
+            },
+            "AgentId": {
+              "title": "Agent ID",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "description": "Optional - specific agent ID for single evaluation",
+              "x-ms-content-hint": "TEXT"
+            },
+            "TriggerSource": {
+              "title": "Trigger Source",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "description": "Name of the calling flow or manual",
+              "x-ms-content-hint": "TEXT"
+            }
+          },
+          "required": [
+            "EvaluationScope"
+          ]
+        }
+      },
+      "metadata": {
+        "operationMetadataId": "gov-compliance-evaluator-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_EvalTimestamp": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "EvalTimestamp",
+            "type": "string",
+            "value": "@{utcNow()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_NewViolationCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "NewViolationCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_EvalTimestamp": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_ResolvedViolationCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ResolvedViolationCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_NewViolationCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_WorstSeverity": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "WorstSeverity",
+            "type": "string",
+            "value": "Compliant"
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ResolvedViolationCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "List_Active_Compliance_Rules": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_compliancerules",
+          "$filter": "gov_isactive eq true",
+          "$select": "gov_complianceruleid,gov_name,gov_description,gov_evaluationlogic,gov_severity,gov_category,gov_remediationguidance"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Initialize_WorstSeverity": [
+          "Succeeded"
+        ]
+      }
+    },
+    "List_Agents_to_Evaluate": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_agentinventories",
+          "$filter": "@if(equals(triggerBody()?['EvaluationScope'], 'SingleAgent'), concat('gov_agentid eq ''', triggerBody()?['AgentId'], ''''), 'gov_status eq ''Active''')",
+          "$select": "gov_agentinventoryid,gov_agentid,gov_name,gov_environmentid,gov_environmentname,gov_enduserauthtype,gov_generativeactionsenabled,gov_semanticsearchenabled,gov_usemodelknowledge,gov_hashttpactions,gov_hasautonomoustriggers,gov_hasmakerauth,gov_knowledgesourcecount,gov_topiccount,gov_connectorcount,gov_cloudflowcount,gov_risklevel,gov_status,gov_compliancestatus"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Initialize_WorstSeverity": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Apply_to_each_agent": {
+      "type": "Foreach",
+      "foreach": "@outputs('List_Agents_to_Evaluate')?['body/value']",
+      "actions": {
+        "Set_WorstSeverity_to_Compliant": {
+          "type": "SetVariable",
+          "inputs": {
+            "name": "WorstSeverity",
+            "value": "Compliant"
+          },
+          "runAfter": {}
+        },
+        "Apply_to_each_rule": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_Active_Compliance_Rules')?['body/value']",
+          "actions": {
+            "Parse_Evaluation_Logic": {
+              "type": "ParseJson",
+              "inputs": {
+                "content": "@items('Apply_to_each_rule')?['gov_evaluationlogic']",
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "operator"
+                  ]
+                }
+              },
+              "runAfter": {}
+            },
+            "Compose_Field_Value": {
+              "type": "Compose",
+              "inputs": "@if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_enduserauthtype'), items('Apply_to_each_agent')?['gov_enduserauthtype'], if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_generativeactionsenabled'), string(items('Apply_to_each_agent')?['gov_generativeactionsenabled']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_semanticsearchenabled'), string(items('Apply_to_each_agent')?['gov_semanticsearchenabled']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_usemodelknowledge'), string(items('Apply_to_each_agent')?['gov_usemodelknowledge']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_hashttpactions'), string(items('Apply_to_each_agent')?['gov_hashttpactions']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_hasautonomoustriggers'), string(items('Apply_to_each_agent')?['gov_hasautonomoustriggers']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_hasmakerauth'), string(items('Apply_to_each_agent')?['gov_hasmakerauth']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_knowledgesourcecount'), string(items('Apply_to_each_agent')?['gov_knowledgesourcecount']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_topiccount'), string(items('Apply_to_each_agent')?['gov_topiccount']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_connectorcount'), string(items('Apply_to_each_agent')?['gov_connectorcount']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_cloudflowcount'), string(items('Apply_to_each_agent')?['gov_cloudflowcount']), if(equals(body('Parse_Evaluation_Logic')?['field'], 'gov_risklevel'), items('Apply_to_each_agent')?['gov_risklevel'], ''))))))))))))",
+              "runAfter": {
+                "Parse_Evaluation_Logic": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Switch_Operator": {
+              "type": "Switch",
+              "expression": "@body('Parse_Evaluation_Logic')?['operator']",
+              "default": {
+                "actions": {
+                  "Compose_Unknown_Operator": {
+                    "type": "Compose",
+                    "inputs": false,
+                    "runAfter": {}
+                  }
+                }
+              },
+              "cases": {
+                "Case_equals": {
+                  "case": "equals",
+                  "actions": {
+                    "Compose_Equals_Result": {
+                      "type": "Compose",
+                      "inputs": "@equals(toLower(string(outputs('Compose_Field_Value'))), toLower(string(body('Parse_Evaluation_Logic')?['value'])))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_notEquals": {
+                  "case": "notEquals",
+                  "actions": {
+                    "Compose_NotEquals_Result": {
+                      "type": "Compose",
+                      "inputs": "@not(equals(toLower(string(outputs('Compose_Field_Value'))), toLower(string(body('Parse_Evaluation_Logic')?['value']))))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_contains": {
+                  "case": "contains",
+                  "actions": {
+                    "Compose_Contains_Result": {
+                      "type": "Compose",
+                      "inputs": "@contains(toLower(string(outputs('Compose_Field_Value'))), toLower(string(body('Parse_Evaluation_Logic')?['value'])))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_isBlank": {
+                  "case": "isBlank",
+                  "actions": {
+                    "Compose_IsBlank_Result": {
+                      "type": "Compose",
+                      "inputs": "@or(equals(outputs('Compose_Field_Value'), null), equals(string(outputs('Compose_Field_Value')), ''), equals(string(outputs('Compose_Field_Value')), 'null'))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_isTrue": {
+                  "case": "isTrue",
+                  "actions": {
+                    "Compose_IsTrue_Result": {
+                      "type": "Compose",
+                      "inputs": "@or(equals(toLower(string(outputs('Compose_Field_Value'))), 'true'), equals(string(outputs('Compose_Field_Value')), '1'))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_greaterThan": {
+                  "case": "greaterThan",
+                  "actions": {
+                    "Compose_GreaterThan_Result": {
+                      "type": "Compose",
+                      "inputs": "@greater(int(string(outputs('Compose_Field_Value'))), int(string(body('Parse_Evaluation_Logic')?['value'])))",
+                      "runAfter": {}
+                    }
+                  }
+                },
+                "Case_lessThan": {
+                  "case": "lessThan",
+                  "actions": {
+                    "Compose_LessThan_Result": {
+                      "type": "Compose",
+                      "inputs": "@less(int(string(outputs('Compose_Field_Value'))), int(string(body('Parse_Evaluation_Logic')?['value'])))",
+                      "runAfter": {}
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Compose_Field_Value": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Compose_IsViolation": {
+              "type": "Compose",
+              "inputs": "@if(equals(body('Parse_Evaluation_Logic')?['operator'], 'equals'), outputs('Compose_Equals_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'notEquals'), outputs('Compose_NotEquals_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'contains'), outputs('Compose_Contains_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'isBlank'), outputs('Compose_IsBlank_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'isTrue'), outputs('Compose_IsTrue_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'greaterThan'), outputs('Compose_GreaterThan_Result'), if(equals(body('Parse_Evaluation_Logic')?['operator'], 'lessThan'), outputs('Compose_LessThan_Result'), false)))))))",
+              "runAfter": {
+                "Switch_Operator": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Query_Existing_Violation": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_complianceviolations",
+                  "$filter": "gov_agentid eq '@{items('Apply_to_each_agent')?['gov_agentid']}' and _gov_complianceruleid_value eq '@{items('Apply_to_each_rule')?['gov_complianceruleid']}'",
+                  "$select": "gov_complianceviolationid,gov_status,gov_severity",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Compose_IsViolation": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Condition_-_Violation_Found": {
+              "type": "If",
+              "expression": {
+                "equals": [
+                  "@outputs('Compose_IsViolation')",
+                  true
+                ]
+              },
+              "actions": {
+                "Condition_-_Existing_Violation_Exists": {
+                  "type": "If",
+                  "expression": {
+                    "greater": [
+                      "@length(outputs('Query_Existing_Violation')?['body/value'])",
+                      0
+                    ]
+                  },
+                  "actions": {
+                    "Update_Existing_Violation": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "gov_complianceviolations",
+                          "recordId": "@first(outputs('Query_Existing_Violation')?['body/value'])?['gov_complianceviolationid']",
+                          "item/gov_lastevaluated": "@variables('EvalTimestamp')",
+                          "item/gov_status": "Open",
+                          "item/gov_fieldvalue": "@string(outputs('Compose_Field_Value'))"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Create_New_Violation": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "CreateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "gov_complianceviolations",
+                            "item/gov_name": "@{items('Apply_to_each_agent')?['gov_name']} - @{items('Apply_to_each_rule')?['gov_name']}",
+                            "item/gov_agentid": "@items('Apply_to_each_agent')?['gov_agentid']",
+                            "item/gov_agentname": "@items('Apply_to_each_agent')?['gov_name']",
+                            "item/gov_environmentid": "@items('Apply_to_each_agent')?['gov_environmentid']",
+                            "item/gov_environmentname": "@items('Apply_to_each_agent')?['gov_environmentname']",
+                            "item/gov_ComplianceRuleId@odata.bind": "gov_compliancerules(@{items('Apply_to_each_rule')?['gov_complianceruleid']})",
+                            "item/gov_rulename": "@items('Apply_to_each_rule')?['gov_name']",
+                            "item/gov_severity": "@items('Apply_to_each_rule')?['gov_severity']",
+                            "item/gov_category": "@items('Apply_to_each_rule')?['gov_category']",
+                            "item/gov_message": "@body('Parse_Evaluation_Logic')?['message']",
+                            "item/gov_fieldname": "@body('Parse_Evaluation_Logic')?['field']",
+                            "item/gov_fieldvalue": "@string(outputs('Compose_Field_Value'))",
+                            "item/gov_expectedvalue": "@body('Parse_Evaluation_Logic')?['value']",
+                            "item/gov_remediationguidance": "@items('Apply_to_each_rule')?['gov_remediationguidance']",
+                            "item/gov_status": "Open",
+                            "item/gov_detectedon": "@variables('EvalTimestamp')",
+                            "item/gov_lastevaluated": "@variables('EvalTimestamp')"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {}
+                      },
+                      "Increment_NewViolationCount": {
+                        "type": "IncrementVariable",
+                        "inputs": {
+                          "name": "NewViolationCount",
+                          "value": 1
+                        },
+                        "runAfter": {
+                          "Create_New_Violation": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Update_WorstSeverity": {
+                  "type": "If",
+                  "expression": {
+                    "or": [
+                      {
+                        "and": [
+                          {
+                            "equals": [
+                              "@items('Apply_to_each_rule')?['gov_severity']",
+                              "Critical"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "equals": [
+                              "@items('Apply_to_each_rule')?['gov_severity']",
+                              "High"
+                            ]
+                          },
+                          {
+                            "not": {
+                              "equals": [
+                                "@variables('WorstSeverity')",
+                                "Critical"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "equals": [
+                              "@items('Apply_to_each_rule')?['gov_severity']",
+                              "Medium"
+                            ]
+                          },
+                          {
+                            "not": {
+                              "or": [
+                                {
+                                  "equals": [
+                                    "@variables('WorstSeverity')",
+                                    "Critical"
+                                  ]
+                                },
+                                {
+                                  "equals": [
+                                    "@variables('WorstSeverity')",
+                                    "High"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Set_WorstSeverity": {
+                      "type": "SetVariable",
+                      "inputs": {
+                        "name": "WorstSeverity",
+                        "value": "@items('Apply_to_each_rule')?['gov_severity']"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Condition_-_Existing_Violation_Exists": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Condition_-_Resolve_Existing_Violation": {
+                    "type": "If",
+                    "expression": {
+                      "and": [
+                        {
+                          "greater": [
+                            "@length(outputs('Query_Existing_Violation')?['body/value'])",
+                            0
+                          ]
+                        },
+                        {
+                          "equals": [
+                            "@first(outputs('Query_Existing_Violation')?['body/value'])?['gov_status']",
+                            "Open"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "Mark_Violation_Resolved": {
+                        "type": "OpenApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connectionName": "shared_commondataserviceforapps",
+                            "operationId": "UpdateRecord",
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                          },
+                          "parameters": {
+                            "entityName": "gov_complianceviolations",
+                            "recordId": "@first(outputs('Query_Existing_Violation')?['body/value'])?['gov_complianceviolationid']",
+                            "item/gov_status": "Resolved",
+                            "item/gov_resolvedon": "@variables('EvalTimestamp')",
+                            "item/gov_lastevaluated": "@variables('EvalTimestamp')"
+                          },
+                          "authentication": "@parameters('$authentication')"
+                        },
+                        "runAfter": {}
+                      },
+                      "Increment_ResolvedViolationCount": {
+                        "type": "IncrementVariable",
+                        "inputs": {
+                          "name": "ResolvedViolationCount",
+                          "value": 1
+                        },
+                        "runAfter": {
+                          "Mark_Violation_Resolved": [
+                            "Succeeded"
+                          ]
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    },
+                    "runAfter": {}
+                  }
+                }
+              },
+              "runAfter": {
+                "Query_Existing_Violation": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Parse_Evaluation_Logic": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Update_Agent_Compliance_Status": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "recordId": "@items('Apply_to_each_agent')?['gov_agentinventoryid']",
+              "item/gov_compliancestatus": "@variables('WorstSeverity')",
+              "item/gov_lastevaluated": "@variables('EvalTimestamp')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Apply_to_each_rule": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Set_WorstSeverity_to_Compliant": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Create_Critical_Violation_Alerts": {
+      "type": "Scope",
+      "actions": {
+        "Condition_New_Violations_Exist": {
+          "type": "If",
+          "expression": {
+            "greater": [
+              "@variables('NewViolationCount')",
+              0
+            ]
+          },
+          "actions": {
+            "Query_New_Critical_Violations": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_complianceviolations",
+                  "$filter": "gov_severity eq 'Critical' and gov_status eq 'Open' and gov_detectedon ge @{variables('EvalTimestamp')}",
+                  "$select": "gov_complianceviolationid,gov_name,gov_agentname,gov_environmentname,gov_message,gov_rulename"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Apply_to_each_critical_violation": {
+              "type": "Foreach",
+              "foreach": "@outputs('Query_New_Critical_Violations')?['body/value']",
+              "actions": {
+                "Create_Critical_Violation_Alert": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "gov_alertlogs",
+                      "item/gov_name": "Critical Compliance Violation - @{items('Apply_to_each_critical_violation')?['gov_agentname']}",
+                      "item/gov_alerttype": "ComplianceViolation",
+                      "item/gov_severity": "Critical",
+                      "item/gov_message": "Critical compliance violation detected for agent '@{items('Apply_to_each_critical_violation')?['gov_agentname']}' in environment '@{items('Apply_to_each_critical_violation')?['gov_environmentname']}'. Rule: @{items('Apply_to_each_critical_violation')?['gov_rulename']}. Detail: @{items('Apply_to_each_critical_violation')?['gov_message']}",
+                      "item/gov_agentid": "@items('Apply_to_each_critical_violation')?['gov_agentid']",
+                      "item/gov_environmentid": "@items('Apply_to_each_critical_violation')?['gov_environmentid']",
+                      "item/gov_createdon": "@variables('EvalTimestamp')",
+                      "item/gov_isresolved": false
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "runAfter": {
+                "Query_New_Critical_Violations": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Apply_to_each_agent": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Response": {
+      "type": "Response",
+      "kind": "Http",
+      "inputs": {
+        "statusCode": 200,
+        "body": {
+          "status": "Completed",
+          "evaluationTimestamp": "@{variables('EvalTimestamp')}",
+          "agentsEvaluated": "@length(outputs('List_Agents_to_Evaluate')?['body/value'])",
+          "rulesEvaluated": "@length(outputs('List_Active_Compliance_Rules')?['body/value'])",
+          "newViolations": "@variables('NewViolationCount')",
+          "resolvedViolations": "@variables('ResolvedViolationCount')",
+          "triggerSource": "@triggerBody()?['TriggerSource']"
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "runAfter": {
+        "Scope_-_Create_Critical_Violation_Alerts": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    }
+  }
+}

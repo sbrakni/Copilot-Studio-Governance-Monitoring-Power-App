@@ -1,0 +1,461 @@
+AlertsScreen As screen:
+    Fill: =SurfaceGray
+
+    OnVisible: |
+        =Set(varAlertsLoading, true);
+        ClearCollect(
+            colAlerts,
+            SortByColumns(gov_alertlogs, "createdon", SortOrder.Descending)
+        );
+        Set(varAlertSeverityFilter, "All");
+        Set(varAlertTypeFilter, "All");
+        Set(varAlertsLoading, false)
+
+    # ================================================================
+    # SIDEBAR NAVIGATION
+    # ================================================================
+    SidebarContainer_AL As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        SidebarHeader_AL As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon_AL As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+
+            AppBrandLabel_AL As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle_AL As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            PaddingLeft: =20
+            Height: =30
+
+        SidebarDivider_AL As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        NavHome_AL As button:
+            Text: ="  Dashboard"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(HomeScreen, ScreenTransition.Fade)
+
+        NavAgents_AL As button:
+            Text: ="  Agent Inventory"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+
+        NavCompliance_AL As button:
+            Text: ="  Compliance"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+        NavCredits_AL As button:
+            Text: ="  Credit Consumption"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(CreditScreen, ScreenTransition.Fade)
+
+        NavAlerts_AL As button:
+            Text: ="  Alerts"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent_AL As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar_AL As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle_AL As label:
+                Text: ="Alerts"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =120
+
+            AlertCountBadge As label:
+                Text: =Text(CountRows(colAlerts)) & " total"
+                Color: =TextSecondary
+                Size: =12
+                Width: =80
+
+            UnreadBadge As htmlViewer:
+                Width: =100
+                Height: =24
+                Visible: =UnreadAlertCount > 0
+                HtmlText: |
+                    ="<div style='background:#FDE7E9;color:#D13438;border-radius:12px;text-align:center;font-size:11px;line-height:24px;font-family:Segoe UI;font-weight:600;padding:0 10px;'>"
+                    & Text(UnreadAlertCount) & " unread"
+                    & "</div>"
+
+            TopBarSpacer_AL As container:
+                Width: =1
+                LayoutGrow: =1
+
+            MarkAllReadBtn As button:
+                Text: ="Mark All Read"
+                Fill: =Color.Transparent
+                Color: =AccentBlue
+                BorderColor: =AccentBlue
+                Width: =120
+                Height: =36
+                Size: =12
+                BorderRadius: =6
+                BorderThickness: =1
+                OnSelect: |
+                    =ForAll(
+                        Filter(colAlerts, gov_isread = false),
+                        Patch(gov_alertlogs, ThisRecord, {gov_isread: true})
+                    );
+                    ClearCollect(colAlerts, SortByColumns(gov_alertlogs, "createdon", SortOrder.Descending));
+                    Notify("All alerts marked as read", NotificationType.Success, 2000)
+
+        # ============================================================
+        # FILTER BAR
+        # ============================================================
+        FilterBar_AL As container:
+            Height: =56
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            LayoutGap: =12
+
+            # Severity filter
+            btnSevAll As button:
+                Text: ="All"
+                Width: =50
+                Height: =34
+                Size: =11
+                Fill: =If(varAlertSeverityFilter = "All", AccentBlue, SurfaceWhite)
+                Color: =If(varAlertSeverityFilter = "All", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varAlertSeverityFilter, "All")
+
+            btnSevCritical As button:
+                Text: ="Critical"
+                Width: =70
+                Height: =34
+                Size: =11
+                Fill: =If(varAlertSeverityFilter = "Critical", StatusRed, SurfaceWhite)
+                Color: =If(varAlertSeverityFilter = "Critical", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varAlertSeverityFilter, "Critical")
+
+            btnSevHigh As button:
+                Text: ="High"
+                Width: =55
+                Height: =34
+                Size: =11
+                Fill: =If(varAlertSeverityFilter = "High", StatusOrange, SurfaceWhite)
+                Color: =If(varAlertSeverityFilter = "High", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varAlertSeverityFilter, "High")
+
+            btnSevMedium As button:
+                Text: ="Medium"
+                Width: =70
+                Height: =34
+                Size: =11
+                Fill: =If(varAlertSeverityFilter = "Medium", StatusYellow, SurfaceWhite)
+                Color: =If(varAlertSeverityFilter = "Medium", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varAlertSeverityFilter, "Medium")
+
+            btnSevLow As button:
+                Text: ="Low"
+                Width: =50
+                Height: =34
+                Size: =11
+                Fill: =If(varAlertSeverityFilter = "Low", AccentBlue, SurfaceWhite)
+                Color: =If(varAlertSeverityFilter = "Low", SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: =Set(varAlertSeverityFilter, "Low")
+
+            FilterSeparator As rectangle:
+                Width: =1
+                Height: =24
+                Fill: =BorderGray
+
+            # Type filter dropdown
+            drpAlertType As dropdown:
+                Items: =["All", "Overage", "ComplianceViolation", "NewAgent", "UnauthorizedPublish", "HighConsumption"]
+                DefaultSelectedItems: =["All"]
+                Width: =180
+                Height: =34
+                Size: =11
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnChange: =Set(varAlertTypeFilter, Self.Selected.Value)
+
+        # ============================================================
+        # ALERTS LIST
+        # ============================================================
+        AlertListContainer As container:
+            LayoutGrow: =1
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingTop: =16
+            PaddingBottom: =16
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            OverflowY: =Overflow.Scroll
+
+            galAlerts As gallery.galVertical:
+                Items: |
+                    =SortByColumns(
+                        Filter(
+                            colAlerts,
+                            (varAlertSeverityFilter = "All" || gov_severity = varAlertSeverityFilter),
+                            (varAlertTypeFilter = "All" || gov_alerttype = varAlertTypeFilter)
+                        ),
+                        "createdon",
+                        SortOrder.Descending
+                    )
+                TemplateSize: =100
+                TemplatePadding: =6
+                LayoutGrow: =1
+                BorderColor: =Color.Transparent
+
+                AlertCard As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =10
+                    PaddingTop: =14
+                    PaddingBottom: =14
+                    PaddingLeft: =18
+                    PaddingRight: =18
+                    DropShadow: =DropShadow.Light
+                    Height: =94
+                    LayoutMode: =LayoutMode.Vertical
+
+                    # Row 1: Severity + Title + Time
+                    AlertCardTopRow As container:
+                        Height: =26
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =8
+
+                        AlertSevCircle As circle:
+                            Width: =10
+                            Height: =10
+                            Fill: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    "Critical", StatusRed,
+                                    "High", StatusOrange,
+                                    "Medium", StatusYellow,
+                                    "Low", StatusBlue,
+                                    TextTertiary
+                                )
+
+                        AlertTitleLabel As label:
+                            Text: =ThisItem.gov_title
+                            Color: =If(ThisItem.gov_isread, TextSecondary, TextPrimary)
+                            Size: =13
+                            FontWeight: =If(ThisItem.gov_isread, FontWeight.Normal, FontWeight.Bold)
+                            Width: =Parent.Width * 0.6
+
+                        AlertCardTopSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        # Unread dot
+                        UnreadDot As circle:
+                            Width: =8
+                            Height: =8
+                            Fill: =AccentBlue
+                            Visible: =!ThisItem.gov_isread
+
+                        AlertTimeLabel As label:
+                            Text: |
+                                =With(
+                                    {mins: DateDiff(ThisItem.createdon, Now(), TimeUnit.Minutes)},
+                                    If(
+                                        mins < 60, Text(mins) & "m ago",
+                                        mins < 1440, Text(RoundDown(mins / 60, 0)) & "h ago",
+                                        Text(RoundDown(mins / 1440, 0)) & "d ago"
+                                    )
+                                )
+                            Color: =TextTertiary
+                            Size: =10
+                            Width: =70
+                            Align: =Align.Right
+
+                    # Row 2: Message
+                    AlertCardMessageRow As container:
+                        Height: =20
+                        LayoutMode: =LayoutMode.Horizontal
+                        PaddingLeft: =18
+
+                        AlertMessageLabel As label:
+                            Text: =Left(ThisItem.gov_message, 120) & If(Len(ThisItem.gov_message) > 120, "...", "")
+                            Color: =TextSecondary
+                            Size: =11
+                            Width: =Parent.Width
+
+                    # Row 3: Tags + Actions
+                    AlertCardBottomRow As container:
+                        Height: =24
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutGap: =8
+                        PaddingTop: =4
+                        PaddingLeft: =18
+
+                        AlertSevBadge As htmlViewer:
+                            Width: =70
+                            Height: =22
+                            HtmlText: |
+                                =With(
+                                    {
+                                        sevBg: Switch(ThisItem.gov_severity,
+                                            "Critical", "#FDE7E9", "High", "#FFF4CE",
+                                            "Medium", "#FFF4CE", "Low", "#DEECF9", "#F3F2F1"),
+                                        sevFg: Switch(ThisItem.gov_severity,
+                                            "Critical", "#D13438", "High", "#FF8C00",
+                                            "Medium", "#797673", "Low", "#0078D4", "#605E5C")
+                                    },
+                                    "<div style='background:" & sevBg & ";color:" & sevFg & ";border-radius:4px;text-align:center;font-size:9px;line-height:22px;font-family:Segoe UI;font-weight:600;padding:0 6px;'>"
+                                    & ThisItem.gov_severity & "</div>"
+                                )
+
+                        AlertTypeBadge As htmlViewer:
+                            Width: =110
+                            Height: =22
+                            HtmlText: |
+                                ="<div style='background:#EDEBE9;color:#323130;border-radius:4px;text-align:center;font-size:9px;line-height:22px;font-family:Segoe UI;padding:0 6px;'>"
+                                & ThisItem.gov_alerttype & "</div>"
+
+                        AlertAgentLabel As label:
+                            Text: =If(!IsBlank(ThisItem.gov_agentid), ThisItem.gov_agentid.gov_name, "")
+                            Color: =AccentBlue
+                            Size: =10
+                            Width: =200
+                            Visible: =!IsBlank(ThisItem.gov_agentid)
+
+                        AlertCardBottomSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        AlertMarkReadBtn As button:
+                            Text: =If(ThisItem.gov_isread, "Read", "Mark Read")
+                            Fill: =Color.Transparent
+                            Color: =If(ThisItem.gov_isread, TextTertiary, AccentBlue)
+                            BorderColor: =Color.Transparent
+                            Width: =80
+                            Height: =24
+                            Size: =9
+                            Visible: =!ThisItem.gov_isread
+                            OnSelect: |
+                                =Patch(gov_alertlogs, ThisItem, {gov_isread: true});
+                                Notify("Alert marked as read", NotificationType.Success, 1500)
+
+            # Empty state
+            AlertsEmptyState As container:
+                Visible: =IsEmpty(galAlerts.AllItems) && !varAlertsLoading
+                Height: =200
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutJustifyContent: =LayoutJustifyContent.Center
+
+                EmptyAlertIcon As icon.Bell:
+                    Width: =48
+                    Height: =48
+                    Color: =TextTertiary
+
+                EmptyAlertTitle As label:
+                    Text: ="No alerts match your filters"
+                    Color: =TextSecondary
+                    Size: =16
+                    FontWeight: =FontWeight.Semibold
+                    Align: =Align.Center
+                    Height: =30
+                    PaddingTop: =12
+
+                EmptyAlertMessage As label:
+                    Text: ="Try adjusting the severity or type filters to see more alerts."
+                    Color: =TextTertiary
+                    Size: =12
+                    Align: =Align.Center
+                    Height: =24

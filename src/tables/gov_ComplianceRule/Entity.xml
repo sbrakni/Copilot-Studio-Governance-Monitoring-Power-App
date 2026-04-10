@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_compliancerule</Name>
+  <EntityInfo>
+    <entity Name="gov_compliancerule">
+      <LocalizedNames>
+        <LocalizedName description="Compliance Rule" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Compliance Rules" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Defines governance compliance rules used to evaluate Copilot Studio agents." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field -->
+        <attribute PhysicalName="gov_rulename">
+          <Type>nvarchar</Type>
+          <Name>gov_rulename</Name>
+          <LogicalName>gov_rulename</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Rule Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Display name of the compliance rule." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Rule Description -->
+        <attribute PhysicalName="gov_ruledescription">
+          <Type>ntext</Type>
+          <Name>gov_ruledescription</Name>
+          <LogicalName>gov_ruledescription</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Rule Description" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Detailed description of what this rule evaluates." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Rule Type -->
+        <attribute PhysicalName="gov_ruletype">
+          <Type>picklist</Type>
+          <Name>gov_ruletype</Name>
+          <LogicalName>gov_ruletype</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Rule Type" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Category of the compliance rule." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_ruletype">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Authentication" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Data Loss" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Knowledge Source" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="3">
+                <labels>
+                  <label description="Channel" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="4">
+                <labels>
+                  <label description="Connector" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Severity -->
+        <attribute PhysicalName="gov_severity">
+          <Type>picklist</Type>
+          <Name>gov_severity</Name>
+          <LogicalName>gov_severity</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Severity" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Severity level when this rule is violated." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_severity">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Critical" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Warning" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Info" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Is Active -->
+        <attribute PhysicalName="gov_isactive">
+          <Type>bit</Type>
+          <Name>gov_isactive</Name>
+          <LogicalName>gov_isactive</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Is Active" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether this compliance rule is currently active." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_isactive">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Evaluation Logic (JSON) -->
+        <attribute PhysicalName="gov_evaluationlogic">
+          <Type>ntext</Type>
+          <Name>gov_evaluationlogic</Name>
+          <LogicalName>gov_evaluationlogic</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <Format>Json</Format>
+          <DisplayNames>
+            <DisplayName description="Evaluation Logic" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="JSON definition of the evaluation logic for this rule." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Auto Remediation -->
+        <attribute PhysicalName="gov_autoremediation">
+          <Type>bit</Type>
+          <Name>gov_autoremediation</Name>
+          <LogicalName>gov_autoremediation</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Auto Remediation" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether automatic remediation is enabled for this rule." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_autoremediation">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

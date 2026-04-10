@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.24054.199" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SolutionManifest>
+    <UniqueName>CopilotStudioGovernance</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Copilot Studio Governance &amp; Monitoring" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A comprehensive governance and monitoring solution for Microsoft Copilot Studio, providing agent inventory tracking, credit consumption monitoring, compliance management, and alerting capabilities." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>CopilotGovernance</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Copilot Governance" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions>
+        <Description description="Publisher for Copilot Studio Governance &amp; Monitoring solution" languagecode="1033" />
+      </Descriptions>
+      <EMailAddress xsi:nil="true" />
+      <SupportingWebsiteUrl xsi:nil="true" />
+      <CustomizationPrefix>gov</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>10000</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true" />
+          <County xsi:nil="true" />
+          <Country xsi:nil="true" />
+          <Fax xsi:nil="true" />
+          <FreightTermsCode xsi:nil="true" />
+          <ImportSequenceNumber xsi:nil="true" />
+          <Latitude xsi:nil="true" />
+          <Line1 xsi:nil="true" />
+          <Line2 xsi:nil="true" />
+          <Line3 xsi:nil="true" />
+          <Longitude xsi:nil="true" />
+          <Name xsi:nil="true" />
+          <PostalCode xsi:nil="true" />
+          <PostOfficeBox xsi:nil="true" />
+          <PrimaryContactName xsi:nil="true" />
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true" />
+          <Telephone1 xsi:nil="true" />
+          <Telephone2 xsi:nil="true" />
+          <Telephone3 xsi:nil="true" />
+          <TimeZoneRuleVersionNumber>0</TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true" />
+          <UTCOffset>0</UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true" />
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true" />
+          <County xsi:nil="true" />
+          <Country xsi:nil="true" />
+          <Fax xsi:nil="true" />
+          <FreightTermsCode xsi:nil="true" />
+          <ImportSequenceNumber xsi:nil="true" />
+          <Latitude xsi:nil="true" />
+          <Line1 xsi:nil="true" />
+          <Line2 xsi:nil="true" />
+          <Line3 xsi:nil="true" />
+          <Longitude xsi:nil="true" />
+          <Name xsi:nil="true" />
+          <PostalCode xsi:nil="true" />
+          <PostOfficeBox xsi:nil="true" />
+          <PrimaryContactName xsi:nil="true" />
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true" />
+          <Telephone1 xsi:nil="true" />
+          <Telephone2 xsi:nil="true" />
+          <Telephone3 xsi:nil="true" />
+          <TimeZoneRuleVersionNumber>0</TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true" />
+          <UTCOffset>0</UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true" />
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <!-- Entities (Component Type 1) -->
+      <RootComponent type="1" schemaName="gov_AgentInventory" />
+      <RootComponent type="1" schemaName="gov_CreditConsumption" />
+      <RootComponent type="1" schemaName="gov_EnvironmentCapacity" />
+      <RootComponent type="1" schemaName="gov_ComplianceRule" />
+      <RootComponent type="1" schemaName="gov_ComplianceViolation" />
+      <RootComponent type="1" schemaName="gov_AlertLog" />
+      <RootComponent type="1" schemaName="gov_TenantSummary" />
+      <!-- Workflows / Cloud Flows (Component Type 29) -->
+      <RootComponent type="29" schemaName="gov_SyncAgentInventory" />
+      <RootComponent type="29" schemaName="gov_SyncCreditConsumption" />
+      <RootComponent type="29" schemaName="gov_SyncEnvironmentCapacity" />
+      <RootComponent type="29" schemaName="gov_EvaluateComplianceRules" />
+      <RootComponent type="29" schemaName="gov_GenerateTenantSummary" />
+      <RootComponent type="29" schemaName="gov_SendAlertNotifications" />
+      <!-- Canvas App (Component Type 300) -->
+      <RootComponent type="300" schemaName="gov_CopilotStudioGovernanceDashboard" />
+      <!-- Security Roles (Component Type 20) -->
+      <RootComponent type="20" schemaName="gov_GovernanceAdmin" />
+      <RootComponent type="20" schemaName="gov_GovernanceViewer" />
+      <!-- Environment Variables (Component Type 380 - Definition) -->
+      <RootComponent type="380" schemaName="gov_TeamsWebhookURL" />
+      <RootComponent type="380" schemaName="gov_AdminEmailGroup" />
+      <RootComponent type="380" schemaName="gov_SharePointSiteURL" />
+      <RootComponent type="380" schemaName="gov_CreditReportsFolderPath" />
+      <RootComponent type="380" schemaName="gov_CapacityWarningThreshold" />
+      <RootComponent type="380" schemaName="gov_HighConsumptionThreshold" />
+      <RootComponent type="380" schemaName="gov_ComplianceScoreTarget" />
+    </RootComponents>
+    <MissingDependencies />
+  </SolutionManifest>
+</ImportExportXml>

@@ -1,0 +1,283 @@
+AlertCardComponent As component:
+    # ============================================================
+    # Alert Card Component - Alert display with severity indicator
+    # Left severity border, icon, title, message, metadata
+    # ============================================================
+
+    CustomProperties:
+        AlertTitle As Text:
+            Default: ="Alert Title"
+        AlertMessage As Text:
+            Default: ="Alert message details."
+        AlertSeverity As Text:
+            Default: ="Medium"
+        AlertType As Text:
+            Default: ="General"
+        TimeAgo As Text:
+            Default: ="Just now"
+        IsRead As Boolean:
+            Default: =false
+        AgentName As Text:
+            Default: =""
+
+    cntAlertCard As GroupContainer:
+        LayoutMode: =LayoutMode.Auto
+        LayoutDirection: =LayoutDirection.Horizontal
+        Width: =Parent.Width
+        Height: =120
+        Fill: |
+            =If(
+                AlertCardComponent.IsRead,
+                Color.White,
+                RGBA(222, 236, 249, 0.3)
+            )
+        BorderRadius: =8
+        DropShadow: =DropShadow.Light
+        PaddingTop: =12
+        PaddingBottom: =12
+        PaddingLeft: =0
+        PaddingRight: =16
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # --------------------------------------------------------
+        # Left Severity Border
+        # --------------------------------------------------------
+        cntSeverityBorder As GroupContainer:
+            Width: =5
+            Height: =Parent.Height
+            Fill: |
+                =Switch(
+                    AlertCardComponent.AlertSeverity,
+                    "Critical", ColorValue("#D13438"),
+                    "High", ColorValue("#FF8C00"),
+                    "Medium", ColorValue("#FFB900"),
+                    "Low", ColorValue("#0078D4"),
+                    Color.Gray
+                )
+            BorderRadius: =0
+
+        # --------------------------------------------------------
+        # Severity Circle Icon
+        # --------------------------------------------------------
+        cntSeverityIcon As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            Width: =48
+            Height: =48
+            Fill: |
+                =Switch(
+                    AlertCardComponent.AlertSeverity,
+                    "Critical", RGBA(209, 52, 56, 0.12),
+                    "High", RGBA(255, 140, 0, 0.12),
+                    "Medium", RGBA(255, 185, 0, 0.12),
+                    "Low", RGBA(0, 120, 212, 0.12),
+                    RGBA(128, 128, 128, 0.12)
+                )
+            BorderRadius: =24
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+
+            lblSeverityLetter As Label:
+                Text: |
+                    =Switch(
+                        AlertCardComponent.AlertSeverity,
+                        "Critical", "C",
+                        "High", "H",
+                        "Medium", "M",
+                        "Low", "L",
+                        "?"
+                    )
+                Width: =48
+                Height: =48
+                Color: |
+                    =Switch(
+                        AlertCardComponent.AlertSeverity,
+                        "Critical", ColorValue("#D13438"),
+                        "High", ColorValue("#FF8C00"),
+                        "Medium", ColorValue("#986F0B"),
+                        "Low", ColorValue("#0078D4"),
+                        Color.Gray
+                    )
+                Size: =16
+                FontWeight: =FontWeight.Bold
+                Align: =Align.Center
+                VerticalAlign: =VerticalAlign.Middle
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+
+        # --------------------------------------------------------
+        # Content Area
+        # --------------------------------------------------------
+        cntAlertContent As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width - 85
+            Height: =Parent.Height - 24
+            Fill: =Color.Transparent
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =12
+            PaddingRight: =0
+
+            # Header Row: Title + TimeAgo
+            cntAlertHeader As GroupContainer:
+                LayoutMode: =LayoutMode.Auto
+                LayoutDirection: =LayoutDirection.Horizontal
+                Width: =Parent.Width
+                Height: =24
+                Fill: =Color.Transparent
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+
+                # Unread indicator dot + Title
+                cntTitleArea As GroupContainer:
+                    LayoutMode: =LayoutMode.Auto
+                    LayoutDirection: =LayoutDirection.Horizontal
+                    Width: =Parent.Width - 100
+                    Height: =24
+                    Fill: =Color.Transparent
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    LayoutAlignItems: =LayoutAlignItems.Center
+
+                    cntUnreadDot As GroupContainer:
+                        Visible: =!AlertCardComponent.IsRead
+                        Width: =8
+                        Height: =8
+                        Fill: =ColorValue("#0078D4")
+                        BorderRadius: =4
+
+                    lblAlertTitle As Label:
+                        Text: =AlertCardComponent.AlertTitle
+                        Width: |
+                            =If(
+                                !AlertCardComponent.IsRead,
+                                Parent.Width - 16,
+                                Parent.Width
+                            )
+                        Height: =24
+                        Color: =ColorValue("#1B2A4A")
+                        Size: =12
+                        FontWeight: |
+                            =If(
+                                !AlertCardComponent.IsRead,
+                                FontWeight.Bold,
+                                FontWeight.Normal
+                            )
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =If(!AlertCardComponent.IsRead, 6, 0)
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Overflow: =Overflow.Hidden
+
+                lblTimeAgo As Label:
+                    Text: =AlertCardComponent.TimeAgo
+                    Width: =90
+                    Height: =20
+                    Color: =ColorValue("#A19F9D")
+                    Size: =9
+                    Align: =Align.Right
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+                    VerticalAlign: =VerticalAlign.Middle
+
+            # Alert Message (truncated)
+            lblAlertMessage As Label:
+                Text: |
+                    =If(
+                        Len(AlertCardComponent.AlertMessage) > 100,
+                        Left(AlertCardComponent.AlertMessage, 100) & "...",
+                        AlertCardComponent.AlertMessage
+                    )
+                Width: =Parent.Width
+                Height: =36
+                Color: =ColorValue("#605E5C")
+                Size: =10
+                FontWeight: =FontWeight.Normal
+                PaddingTop: =4
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                VerticalAlign: =VerticalAlign.Top
+                Overflow: =Overflow.Hidden
+
+            # Footer Row: Type Tag + Agent Name
+            cntAlertFooter As GroupContainer:
+                LayoutMode: =LayoutMode.Auto
+                LayoutDirection: =LayoutDirection.Horizontal
+                Width: =Parent.Width
+                Height: =24
+                Fill: =Color.Transparent
+                PaddingTop: =4
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                LayoutAlignItems: =LayoutAlignItems.Center
+
+                # Alert Type Tag
+                cntTypeTag As GroupContainer:
+                    LayoutMode: =LayoutMode.Auto
+                    LayoutAlignItems: =LayoutAlignItems.Center
+                    LayoutJustifyContent: =LayoutJustifyContent.Center
+                    Width: =Len(AlertCardComponent.AlertType) * 7 + 20
+                    Height: =22
+                    Fill: =RGBA(225, 223, 221, 0.5)
+                    BorderRadius: =4
+                    PaddingTop: =2
+                    PaddingBottom: =2
+                    PaddingLeft: =8
+                    PaddingRight: =8
+
+                    lblTypeTag As Label:
+                        Text: =AlertCardComponent.AlertType
+                        Width: =Parent.Width - 16
+                        Height: =18
+                        Color: =ColorValue("#605E5C")
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Align: =Align.Center
+                        VerticalAlign: =VerticalAlign.Middle
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+
+                # Agent Name
+                lblAgentName As Label:
+                    Visible: =!IsBlank(AlertCardComponent.AgentName)
+                    Text: =AlertCardComponent.AgentName
+                    Width: =Parent.Width - 120
+                    Height: =22
+                    Color: =ColorValue("#A19F9D")
+                    Size: =9
+                    FontWeight: =FontWeight.Normal
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =10
+                    PaddingRight: =0
+                    VerticalAlign: =VerticalAlign.Middle
+                    Overflow: =Overflow.Hidden
+
+                    icnAgent As Icon:
+                        Icon: =Icon.People
+                        Width: =14
+                        Height: =14
+                        Color: =ColorValue("#A19F9D")
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0

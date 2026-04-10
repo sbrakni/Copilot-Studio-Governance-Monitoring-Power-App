@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_complianceviolation</Name>
+  <EntityInfo>
+    <entity Name="gov_complianceviolation">
+      <LocalizedNames>
+        <LocalizedName description="Compliance Violation" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Compliance Violations" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Records compliance rule violations detected for Copilot Studio agents." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field (auto-generated) -->
+        <attribute PhysicalName="gov_name">
+          <Type>nvarchar</Type>
+          <Name>gov_name</Name>
+          <LogicalName>gov_name</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <AutoNumberFormat>{SEQNUM:8}</AutoNumberFormat>
+          <DisplayNames>
+            <DisplayName description="Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Auto-generated violation record identifier." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent ID (Lookup) -->
+        <attribute PhysicalName="gov_agentid">
+          <Type>lookup</Type>
+          <Name>gov_agentid</Name>
+          <LogicalName>gov_agentid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="10000" name="gov_agentinventory" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Agent" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Reference to the agent that has the compliance violation." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Rule ID (Lookup) -->
+        <attribute PhysicalName="gov_ruleid">
+          <Type>lookup</Type>
+          <Name>gov_ruleid</Name>
+          <LogicalName>gov_ruleid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="10001" name="gov_compliancerule" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Rule" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Reference to the compliance rule that was violated." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Violation Date -->
+        <attribute PhysicalName="gov_violationdate">
+          <Type>datetime</Type>
+          <Name>gov_violationdate</Name>
+          <LogicalName>gov_violationdate</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Violation Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time when the violation was detected." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Status -->
+        <attribute PhysicalName="gov_status">
+          <Type>picklist</Type>
+          <Name>gov_status</Name>
+          <LogicalName>gov_status</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Status" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Current status of the compliance violation." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_status">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Open" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Acknowledged" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Resolved" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="3">
+                <labels>
+                  <label description="Suppressed" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Details -->
+        <attribute PhysicalName="gov_details">
+          <Type>ntext</Type>
+          <Name>gov_details</Name>
+          <LogicalName>gov_details</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Details" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Detailed information about the compliance violation." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Resolved By (Lookup) -->
+        <attribute PhysicalName="gov_resolvedby">
+          <Type>lookup</Type>
+          <Name>gov_resolvedby</Name>
+          <LogicalName>gov_resolvedby</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="8" name="systemuser" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Resolved By" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="User who resolved the compliance violation." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Resolved Date -->
+        <attribute PhysicalName="gov_resolveddate">
+          <Type>datetime</Type>
+          <Name>gov_resolveddate</Name>
+          <LogicalName>gov_resolveddate</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Resolved Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time when the violation was resolved." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

@@ -1,0 +1,192 @@
+KPICardComponent As component:
+    # ============================================================
+    # KPI Card Component - Reusable metric display card
+    # White card with accent border, trend indicator, icon
+    # ============================================================
+
+    CustomProperties:
+        Title As Text:
+            Default: ="KPI Title"
+        Value As Text:
+            Default: ="0"
+        SubText As Text:
+            Default: =""
+        TrendValue As Number:
+            Default: =0
+        TrendDirection As Text:
+            Default: ="up"
+        AccentColor As Color:
+            Default: =ColorValue("#0078D4")
+        IconName As Text:
+            Default: ="Info"
+
+    cntKPICard As GroupContainer:
+        LayoutMode: =LayoutMode.Auto
+        LayoutDirection: =LayoutDirection.Vertical
+        Width: =Parent.Width
+        Height: =Parent.Height
+        Fill: =Color.White
+        BorderRadius: =8
+        DropShadow: =DropShadow.Regular
+        PaddingTop: =16
+        PaddingBottom: =16
+        PaddingLeft: =20
+        PaddingRight: =16
+
+        # --------------------------------------------------------
+        # Left Accent Border (simulated via nested container)
+        # --------------------------------------------------------
+        cntAccentBorder As GroupContainer:
+            Width: =4
+            Height: =Parent.Height
+            X: =0
+            Y: =0
+            Fill: =KPICardComponent.AccentColor
+            BorderRadius: =0
+
+        # --------------------------------------------------------
+        # Header Row: Title + Icon
+        # --------------------------------------------------------
+        cntHeader As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width - 36
+            Height: =32
+            Fill: =Color.Transparent
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
+
+            lblTitle As Label:
+                Text: =KPICardComponent.Title
+                Width: =Parent.Width - 40
+                Height: =20
+                Color: =ColorValue("#605E5C")
+                Size: =11
+                FontWeight: =FontWeight.Normal
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                VerticalAlign: =VerticalAlign.Middle
+
+            icnKPI As Icon:
+                Icon: |
+                    =Switch(
+                        KPICardComponent.IconName,
+                        "Home", Icon.Home,
+                        "People", Icon.People,
+                        "Globe", Icon.Globe,
+                        "Currency", Icon.Currency,
+                        "Shield", Icon.Shield,
+                        "Bell", Icon.Bell,
+                        "Settings", Icon.Settings,
+                        "Warning", Icon.Warning,
+                        "Check", Icon.Check,
+                        "Trending", Icon.TrendingHashtag,
+                        "Database", Icon.Database,
+                        "Lightning", Icon.LightningBolt,
+                        Icon.Info
+                    )
+                Width: =28
+                Height: =28
+                Color: =KPICardComponent.AccentColor
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+
+        # --------------------------------------------------------
+        # Value (large, bold)
+        # --------------------------------------------------------
+        lblValue As Label:
+            Text: =KPICardComponent.Value
+            Width: =Parent.Width - 36
+            Height: =40
+            Color: =ColorValue("#1B2A4A")
+            Size: =24
+            FontWeight: =FontWeight.Bold
+            PaddingTop: =4
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            VerticalAlign: =VerticalAlign.Middle
+
+        # --------------------------------------------------------
+        # SubText (secondary info)
+        # --------------------------------------------------------
+        lblSubText As Label:
+            Text: =KPICardComponent.SubText
+            Visible: =!IsBlank(KPICardComponent.SubText)
+            Width: =Parent.Width - 36
+            Height: =20
+            Color: =ColorValue("#605E5C")
+            Size: =10
+            FontWeight: =FontWeight.Normal
+            PaddingTop: =0
+            PaddingBottom: =4
+            PaddingLeft: =0
+            PaddingRight: =0
+            VerticalAlign: =VerticalAlign.Middle
+
+        # --------------------------------------------------------
+        # Trend Indicator Row
+        # --------------------------------------------------------
+        cntTrend As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutDirection: =LayoutDirection.Horizontal
+            Visible: =KPICardComponent.TrendValue <> 0
+            Width: =Parent.Width - 36
+            Height: =24
+            Fill: =Color.Transparent
+            PaddingTop: =4
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            LayoutAlignItems: =LayoutAlignItems.Center
+
+            icnTrend As Icon:
+                Icon: |
+                    =If(
+                        KPICardComponent.TrendDirection = "up",
+                        Icon.SortUp,
+                        Icon.SortDown
+                    )
+                Width: =16
+                Height: =16
+                Color: |
+                    =If(
+                        KPICardComponent.TrendDirection = "up",
+                        ColorValue("#107C10"),
+                        ColorValue("#D13438")
+                    )
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+
+            lblTrendValue As Label:
+                Text: |
+                    =If(
+                        KPICardComponent.TrendDirection = "up",
+                        "+" & Text(KPICardComponent.TrendValue, "0.0") & "%",
+                        Text(KPICardComponent.TrendValue, "0.0") & "%"
+                    )
+                Width: =80
+                Height: =20
+                Color: |
+                    =If(
+                        KPICardComponent.TrendDirection = "up",
+                        ColorValue("#107C10"),
+                        ColorValue("#D13438")
+                    )
+                Size: =10
+                FontWeight: =FontWeight.Semibold
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =4
+                PaddingRight: =0
+                VerticalAlign: =VerticalAlign.Middle

@@ -1,0 +1,993 @@
+HomeScreen As screen:
+    Fill: =SurfaceGray
+
+    # ================================================================
+    # SIDEBAR NAVIGATION
+    # ================================================================
+    SidebarContainer As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        # App Logo / Brand
+        SidebarHeader As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+                PaddingLeft: =0
+
+            AppBrandLabel As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            FontWeight: =FontWeight.Normal
+            PaddingLeft: =20
+            PaddingTop: =0
+            Height: =30
+
+        SidebarDivider As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        # Navigation Items
+        NavHome As button:
+            Text: ="  Dashboard"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -20%)
+            OnSelect: =// Already on Home
+
+        NavAgents As button:
+            Text: ="  Agent Inventory"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Normal
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+
+        NavCompliance As button:
+            Text: ="  Compliance"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Normal
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+        NavCredits As button:
+            Text: ="  Credit Consumption"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Normal
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(CreditScreen, ScreenTransition.Fade)
+
+        NavEnvironments As button:
+            Text: ="  Environments"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Normal
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(EnvironmentsScreen, ScreenTransition.Fade)
+
+        NavAlerts As button:
+            Text: ="  Alerts"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Normal
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+        # Alert badge on Alerts nav
+        AlertBadge As htmlViewer:
+            X: =180
+            Y: =NavAlerts.Y + 10
+            Width: =28
+            Height: =22
+            HtmlText: |
+                ="<div style='background:#D13438;color:white;border-radius:11px;text-align:center;font-size:11px;line-height:22px;font-family:Segoe UI;'>"
+                & Text(UnreadAlertCount)
+                & "</div>"
+            Visible: =UnreadAlertCount > 0
+
+        SidebarSpacer As container:
+            Height: =1
+            LayoutGrow: =1
+
+        SidebarUserInfo As container:
+            Height: =60
+            LayoutMode: =LayoutMode.Vertical
+            PaddingLeft: =20
+            PaddingBottom: =10
+
+            UserNameSidebar As label:
+                Text: =varCurrentUser.FullName
+                Color: =SurfaceWhite
+                Size: =11
+                FontWeight: =FontWeight.Semibold
+                Height: =20
+
+            UserRoleSidebar As label:
+                Text: =If(varIsAdmin, "Governance Admin", "Viewer")
+                Color: =TextTertiary
+                Size: =10
+                Height: =18
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle As label:
+                Text: ="Executive Dashboard"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =300
+
+            TopBarSpacer As container:
+                Width: =1
+                LayoutGrow: =1
+
+            SyncStatusLabel As label:
+                Text: ="Last sync: " & SyncStatusText
+                Color: =TextSecondary
+                Size: =11
+                Width: =180
+                Align: =Align.Right
+
+            RefreshButton As button:
+                Text: ="Refresh"
+                Fill: =AccentBlue
+                Color: =SurfaceWhite
+                BorderColor: =Color.Transparent
+                Width: =100
+                Height: =36
+                Size: =12
+                BorderRadius: =6
+                OnSelect: |
+                    =Set(varIsLoading, true);
+                    Concurrent(
+                        ClearCollect(
+                            colTenantSummary,
+                            SortByColumns(
+                                Filter(
+                                    gov_tenantsummaries,
+                                    gov_date >= DateAdd(Today(), -90, TimeUnit.Days)
+                                ),
+                                "gov_date",
+                                SortOrder.Descending
+                            )
+                        ),
+                        ClearCollect(
+                            colRecentAlerts,
+                            FirstN(
+                                SortByColumns(gov_alertlogs, "createdon", SortOrder.Descending),
+                                10
+                            )
+                        ),
+                        ClearCollect(colEnvironments, gov_environmentcapacities),
+                        Set(
+                            varLastSyncTime,
+                            First(
+                                SortByColumns(gov_tenantsummaries, "gov_date", SortOrder.Descending)
+                            ).gov_date
+                        )
+                    );
+                    Set(varLatestSummary, First(colTenantSummary));
+                    Set(varIsLoading, false);
+                    Notify("Dashboard refreshed", NotificationType.Success, 2000)
+
+            UserDisplayLabel As label:
+                Text: =varCurrentUser.FullName
+                Color: =TextSecondary
+                Size: =12
+                Width: =140
+                Align: =Align.Right
+                PaddingLeft: =16
+
+        # Loading Overlay
+        LoadingOverlay As container:
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =RGBA(255, 255, 255, 0.7)
+            Visible: =varIsLoading
+
+            LoadingSpinner As label:
+                X: =Parent.Width / 2 - 80
+                Y: =Parent.Height / 2 - 20
+                Text: ="Loading dashboard data..."
+                Color: =AccentBlue
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                Width: =160
+
+        # ============================================================
+        # SCROLLABLE BODY
+        # ============================================================
+        ScrollableBody As container:
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            PaddingTop: =24
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingBottom: =28
+            LayoutGrow: =1
+            OverflowY: =Overflow.Scroll
+
+            # ========================================================
+            # KPI CARDS ROW
+            # ========================================================
+            KPIRow As container:
+                Height: =120
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+
+                # --- Total Agents Card ---
+                CardTotalAgents As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardTotalAgentsLabel As label:
+                        Text: ="Total Agents"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardTotalAgentsValue As label:
+                        Text: =Text(TotalAgentCount)
+                        Color: =TextPrimary
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardTotalAgentsSub As label:
+                        Text: ="Across " & Text(EnvironmentCount) & " environments"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                # --- Published Agents Card ---
+                CardPublished As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardPublishedLabel As label:
+                        Text: ="Published"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardPublishedValue As label:
+                        Text: =Text(PublishedAgentCount)
+                        Color: =StatusGreen
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardPublishedSub As label:
+                        Text: =Text(
+                            If(TotalAgentCount > 0,
+                                Round(PublishedAgentCount / TotalAgentCount * 100, 0),
+                                0
+                            )
+                        ) & "% of total"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                # --- Autonomous Agents Card ---
+                CardAutonomous As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardAutonomousLabel As label:
+                        Text: ="Autonomous"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardAutonomousValue As label:
+                        Text: =Text(AutonomousAgentCount)
+                        Color: =If(AutonomousAgentCount > 0, StatusOrange, TextPrimary)
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardAutonomousSub As label:
+                        Text: ="Requires elevated oversight"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                # --- Compliance Score Card ---
+                CardCompliance As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardComplianceLabel As label:
+                        Text: ="Compliance Score"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardComplianceValue As label:
+                        Text: =Text(Coalesce(varLatestSummary.gov_compliancescore, 0), "0") & "%"
+                        Color: =ComplianceScoreColor
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardComplianceBar As rectangle:
+                        Height: =6
+                        Width: =Parent.Width - 40
+                        Fill: =SurfaceGrayMedium
+                        BorderRadius: =3
+
+                    CardComplianceBarFill As rectangle:
+                        Height: =6
+                        Width: =(Parent.Width - 40) * Coalesce(varLatestSummary.gov_compliancescore, 0) / 100
+                        Fill: =ComplianceScoreColor
+                        BorderRadius: =3
+                        Y: =CardComplianceBar.Y
+
+                # --- Credits Used MTD Card ---
+                CardCredits As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardCreditsLabel As label:
+                        Text: ="Credits MTD"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardCreditsValue As label:
+                        Text: =If(
+                            CurrentMonthCreditsUsed >= 1000,
+                            Text(Round(CurrentMonthCreditsUsed / 1000, 1), "0.0") & "K",
+                            Text(CurrentMonthCreditsUsed, "0")
+                        )
+                        Color: =CreditUtilizationColor
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardCreditsSub As label:
+                        Text: =Text(CreditUtilizationPct, "0.0") & "% of " & Text(CurrentMonthCreditsAllocated) & " allocated"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                # --- Active Violations Card ---
+                CardViolations As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+                    OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+                    CardViolationsLabel As label:
+                        Text: ="Active Violations"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardViolationsValue As label:
+                        Text: =Text(ActiveViolationCount)
+                        Color: =If(ActiveViolationCount > 0, StatusRed, StatusGreen)
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardViolationsBadge As rectangle:
+                        Height: =8
+                        Width: =8
+                        Fill: =If(ActiveViolationCount > 0, StatusRed, StatusGreen)
+                        BorderRadius: =4
+                        Visible: =ActiveViolationCount > 0
+
+                    CardViolationsSub As label:
+                        Text: =If(ActiveViolationCount > 0, "Action required", "All clear")
+                        Color: =If(ActiveViolationCount > 0, StatusRed, StatusGreen)
+                        Size: =10
+                        Height: =18
+
+                # --- Environments Card ---
+                CardEnvironments As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    CardEnvironmentsLabel As label:
+                        Text: ="Environments"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    CardEnvironmentsValue As label:
+                        Text: =Text(EnvironmentCount)
+                        Color: =AccentBlue
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    CardEnvironmentsSub As label:
+                        Text: ="Monitored"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+            # ========================================================
+            # CHARTS ROW - Top
+            # ========================================================
+            ChartsRowTop As container:
+                Height: =340
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+                PaddingTop: =16
+
+                # --- Credit Consumption Trend (Line Chart) ---
+                ChartCreditTrend As container:
+                    LayoutGrow: =2
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    ChartCreditTrendTitle As label:
+                        Text: ="Credit Consumption Trend (90 Days)"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    # Line chart visualization using gallery-based bar approach
+                    ChartCreditTrendGallery As gallery.galHorizontal:
+                        Items: |
+                            =SortByColumns(
+                                Filter(
+                                    colTenantSummary,
+                                    !IsBlank(gov_totalbilledcredits)
+                                ),
+                                "gov_date",
+                                SortOrder.Ascending
+                            )
+                        TemplateSize: =Max(1, (Parent.Width - 40) / CountRows(colTenantSummary))
+                        Height: =240
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        ChartCreditBar As rectangle:
+                            Width: =Parent.TemplateWidth - 2
+                            Height: |
+                                =With(
+                                    {
+                                        maxVal: Max(colTenantSummary, gov_totalbilledcredits),
+                                        thisVal: Coalesce(ThisItem.gov_totalbilledcredits, 0)
+                                    },
+                                    If(maxVal > 0, thisVal / maxVal * (Parent.TemplateHeight - 20), 0)
+                                )
+                            Y: |
+                                =Parent.TemplateHeight - Self.Height
+                            Fill: =If(
+                                ThisItem.gov_totalbilledcredits > CurrentMonthCreditsAllocated / Day(DateAdd(Date(Year(Today()), Month(Today()), 1), -1, TimeUnit.Days)),
+                                StatusOrange,
+                                AccentBlue
+                            )
+                            BorderRadius: =2
+
+                    ChartCreditTrendFooter As label:
+                        Text: ="Daily billed credits | Orange bars exceed daily allocation average"
+                        Color: =TextTertiary
+                        Size: =9
+                        Height: =20
+
+                # --- Agents by Orchestration Type (Donut Visualization) ---
+                ChartOrchestration As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    ChartOrchTitle As label:
+                        Text: ="Agents by Orchestration Type"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    # Donut chart using HTML renderer
+                    DonutChart As htmlViewer:
+                        Width: =Parent.Width - 40
+                        Height: =200
+                        HtmlText: |
+                            =With(
+                                {
+                                    genCount: Coalesce(varLatestSummary.gov_generativeagents, 0),
+                                    classicCount: Coalesce(varLatestSummary.gov_classicagents, 0)
+                                },
+                                With(
+                                    {
+                                        total: genCount + classicCount,
+                                        genPct: If(genCount + classicCount > 0, Round(genCount / (genCount + classicCount) * 100, 0), 0)
+                                    },
+                                    "<div style='display:flex;align-items:center;justify-content:center;height:100%;font-family:Segoe UI;'>"
+                                    & "<div style='width:140px;height:140px;border-radius:50%;background:conic-gradient(#0078D4 0% " & Text(genPct) & "%, #FFB900 " & Text(genPct) & "% 100%);display:flex;align-items:center;justify-content:center;'>"
+                                    & "<div style='width:80px;height:80px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#323130;'>" & Text(total) & "</div>"
+                                    & "</div>"
+                                    & "<div style='margin-left:20px;'>"
+                                    & "<div style='margin-bottom:8px;'><span style='display:inline-block;width:12px;height:12px;border-radius:2px;background:#0078D4;margin-right:8px;'></span><span style='color:#605E5C;font-size:12px;'>Generative: " & Text(genCount) & "</span></div>"
+                                    & "<div><span style='display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFB900;margin-right:8px;'></span><span style='color:#605E5C;font-size:12px;'>Classic: " & Text(classicCount) & "</span></div>"
+                                    & "</div></div>"
+                                )
+                            )
+
+                    DonutChartFooter As label:
+                        Text: =Text(Coalesce(varLatestSummary.gov_generativeagents, 0)) & " Generative | " & Text(Coalesce(varLatestSummary.gov_classicagents, 0)) & " Classic"
+                        Color: =TextTertiary
+                        Size: =9
+                        Height: =20
+                        Align: =Align.Center
+
+            # ========================================================
+            # CHARTS ROW - Bottom
+            # ========================================================
+            ChartsRowBottom As container:
+                Height: =340
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+                PaddingTop: =16
+
+                # --- Compliance Status Distribution (Horizontal Bar Gallery) ---
+                ChartComplianceDist As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    ChartComplianceDistTitle As label:
+                        Text: ="Compliance Status Distribution"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    ComplianceDistGallery As gallery.galVertical:
+                        Items: |
+                            =Table(
+                                {
+                                    StatusLabel: "Compliant",
+                                    StatusCount: Coalesce(varLatestSummary.gov_compliantagents, 0),
+                                    StatusColor: StatusGreen,
+                                    StatusTotal: TotalAgentCount
+                                },
+                                {
+                                    StatusLabel: "Warning",
+                                    StatusCount: Coalesce(varLatestSummary.gov_warningagents, 0),
+                                    StatusColor: StatusYellow,
+                                    StatusTotal: TotalAgentCount
+                                },
+                                {
+                                    StatusLabel: "Non-Compliant",
+                                    StatusCount: Coalesce(varLatestSummary.gov_noncompliantagents, 0),
+                                    StatusColor: StatusRed,
+                                    StatusTotal: TotalAgentCount
+                                }
+                            )
+                        TemplateSize: =70
+                        Height: =230
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        CompDistLabel As label:
+                            Text: =ThisItem.StatusLabel
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            Height: =22
+                            Width: =Parent.TemplateWidth
+
+                        CompDistBarBg As rectangle:
+                            Height: =16
+                            Width: =Parent.TemplateWidth
+                            Fill: =SurfaceGrayMedium
+                            BorderRadius: =8
+                            Y: =26
+
+                        CompDistBarFill As rectangle:
+                            Height: =16
+                            Width: |
+                                =If(
+                                    ThisItem.StatusTotal > 0,
+                                    Parent.TemplateWidth * ThisItem.StatusCount / ThisItem.StatusTotal,
+                                    0
+                                )
+                            Fill: =ThisItem.StatusColor
+                            BorderRadius: =8
+                            Y: =26
+
+                        CompDistCount As label:
+                            Text: =Text(ThisItem.StatusCount) & " agents (" & If(ThisItem.StatusTotal > 0, Text(Round(ThisItem.StatusCount / ThisItem.StatusTotal * 100, 0)), "0") & "%)"
+                            Color: =TextSecondary
+                            Size: =10
+                            Height: =18
+                            Y: =46
+                            Width: =Parent.TemplateWidth
+
+                # --- Top 5 Agents by Credit Consumption ---
+                ChartTopAgents As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    ChartTopAgentsTitle As label:
+                        Text: ="Top 5 Agents by Credit Consumption (30d)"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    TopAgentsGallery As gallery.galVertical:
+                        Items: |
+                            =FirstN(
+                                SortByColumns(
+                                    AddColumns(
+                                        GroupBy(
+                                            Filter(
+                                                gov_creditconsumptions,
+                                                gov_date >= DateAdd(Today(), -30, TimeUnit.Days)
+                                            ),
+                                            "gov_agentid",
+                                            "CreditRecords"
+                                        ),
+                                        "TotalCredits", Sum(CreditRecords, gov_billedcredits),
+                                        "AgentName", First(CreditRecords).gov_agentid.gov_name
+                                    ),
+                                    "TotalCredits",
+                                    SortOrder.Descending
+                                ),
+                                5
+                            )
+                        TemplateSize: =48
+                        Height: =260
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        TopAgentRank As label:
+                            Text: =Text(ThisItem.Index) & "."
+                            Color: =TextTertiary
+                            Size: =11
+                            Width: =24
+                            Height: =22
+                            X: =0
+                            Y: =4
+
+                        TopAgentName As label:
+                            Text: =ThisItem.AgentName
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            Width: =Parent.TemplateWidth - 140
+                            Height: =22
+                            X: =28
+                            Y: =4
+
+                        TopAgentBarBg As rectangle:
+                            Height: =10
+                            Width: =Parent.TemplateWidth - 80
+                            Fill: =SurfaceGrayMedium
+                            BorderRadius: =5
+                            X: =28
+                            Y: =28
+
+                        TopAgentBarFill As rectangle:
+                            Height: =10
+                            Width: |
+                                =With(
+                                    {maxCredits: Max(TopAgentsGallery.AllItems, TotalCredits)},
+                                    If(maxCredits > 0, (Parent.TemplateWidth - 80) * ThisItem.TotalCredits / maxCredits, 0)
+                                )
+                            Fill: =AccentBlue
+                            BorderRadius: =5
+                            X: =28
+                            Y: =28
+
+                        TopAgentCreditsLabel As label:
+                            Text: =Text(ThisItem.TotalCredits, "#,##0")
+                            Color: =AccentBlue
+                            Size: =11
+                            FontWeight: =FontWeight.Semibold
+                            Width: =70
+                            Height: =22
+                            X: =Parent.TemplateWidth - 70
+                            Y: =4
+                            Align: =Align.Right
+
+            # ========================================================
+            # RECENT ALERTS PANEL
+            # ========================================================
+            RecentAlertsSection As container:
+                Height: =360
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+
+                AlertsPanelContainer As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+                    LayoutGrow: =1
+
+                    AlertsPanelHeader As container:
+                        Height: =36
+                        LayoutMode: =LayoutMode.Horizontal
+                        LayoutAlignItems: =LayoutAlignItems.Center
+
+                        AlertsPanelTitle As label:
+                            Text: ="Recent Alerts"
+                            Color: =TextPrimary
+                            Size: =14
+                            FontWeight: =FontWeight.Semibold
+                            Width: =200
+
+                        AlertsPanelHeaderSpacer As container:
+                            Width: =1
+                            LayoutGrow: =1
+
+                        ViewAllAlertsBtn As button:
+                            Text: ="View All"
+                            Fill: =Color.Transparent
+                            Color: =AccentBlue
+                            BorderColor: =Color.Transparent
+                            Width: =80
+                            Height: =32
+                            Size: =11
+                            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+                    AlertsGallery As gallery.galVertical:
+                        Items: =colRecentAlerts
+                        TemplateSize: =56
+                        Height: =280
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        # Severity indicator circle
+                        AlertSeverityDot As circle:
+                            Width: =12
+                            Height: =12
+                            X: =0
+                            Y: =12
+                            Fill: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    "Critical", StatusRed,
+                                    "High", StatusOrange,
+                                    "Medium", StatusYellow,
+                                    "Low", StatusBlue,
+                                    TextTertiary
+                                )
+
+                        AlertTitle As label:
+                            Text: =ThisItem.gov_title
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            X: =22
+                            Y: =4
+                            Width: =Parent.TemplateWidth - 180
+                            Height: =22
+
+                        AlertMessage As label:
+                            Text: =Left(ThisItem.gov_message, 80) & If(Len(ThisItem.gov_message) > 80, "...", "")
+                            Color: =TextSecondary
+                            Size: =10
+                            X: =22
+                            Y: =26
+                            Width: =Parent.TemplateWidth - 180
+                            Height: =18
+
+                        AlertTimeAgo As label:
+                            Text: |
+                                =With(
+                                    {mins: DateDiff(ThisItem.createdon, Now(), TimeUnit.Minutes)},
+                                    If(
+                                        mins < 60,
+                                        Text(mins) & "m ago",
+                                        mins < 1440,
+                                        Text(RoundDown(mins / 60, 0)) & "h ago",
+                                        Text(RoundDown(mins / 1440, 0)) & "d ago"
+                                    )
+                                )
+                            Color: =TextTertiary
+                            Size: =10
+                            Width: =70
+                            Height: =22
+                            X: =Parent.TemplateWidth - 80
+                            Y: =4
+                            Align: =Align.Right
+
+                        AlertSeverityLabel As label:
+                            Text: =ThisItem.gov_severity
+                            Color: |
+                                =Switch(
+                                    ThisItem.gov_severity,
+                                    "Critical", StatusRed,
+                                    "High", StatusOrange,
+                                    "Medium", StatusYellow,
+                                    "Low", StatusBlue,
+                                    TextTertiary
+                                )
+                            Size: =9
+                            FontWeight: =FontWeight.Semibold
+                            Width: =70
+                            Height: =18
+                            X: =Parent.TemplateWidth - 80
+                            Y: =26
+                            Align: =Align.Right
+
+                        AlertDivider As rectangle:
+                            Height: =1
+                            Width: =Parent.TemplateWidth
+                            Fill: =BorderGray
+                            Y: =Parent.TemplateHeight - 1
+
+                    # Empty state
+                    AlertsEmptyState As label:
+                        Text: ="No recent alerts. All systems operating normally."
+                        Color: =TextTertiary
+                        Size: =12
+                        Align: =Align.Center
+                        Height: =40
+                        Visible: =IsEmpty(colRecentAlerts)

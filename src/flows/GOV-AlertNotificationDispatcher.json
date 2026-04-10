@@ -1,0 +1,401 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "gov_TeamsWebhookURL (gov_TeamsWebhookURL)": {
+      "defaultValue": "",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_TeamsWebhookURL",
+        "description": "Incoming webhook URL for the Teams channel to receive governance alerts"
+      }
+    },
+    "gov_AdminEmailGroup (gov_AdminEmailGroup)": {
+      "defaultValue": "",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_AdminEmailGroup",
+        "description": "Email distribution list for admin notifications"
+      }
+    }
+  },
+  "triggers": {
+    "When_a_row_is_added_to_AlertLog": {
+      "type": "OpenApiConnectionWebhook",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "SubscribeWebhookTrigger",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "subscriptionRequest/message": 1,
+          "subscriptionRequest/entityname": "gov_alertlog",
+          "subscriptionRequest/scope": 4,
+          "subscriptionRequest/filterexpression": ""
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "metadata": {
+        "operationMetadataId": "gov-alert-notification-dispatcher-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Get_Alert_Record": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "GetItem",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_alertlogs",
+          "recordId": "@triggerOutputs()?['body/gov_alertlogid']",
+          "$select": "gov_alertlogid,gov_name,gov_alerttype,gov_severity,gov_message,gov_agentid,gov_environmentid,gov_createdon,gov_isresolved"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {}
+    },
+    "Condition_Has_Related_Agent": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "not": {
+              "equals": [
+                "@outputs('Get_Alert_Record')?['body/gov_agentid']",
+                null
+              ]
+            }
+          },
+          {
+            "not": {
+              "equals": [
+                "@outputs('Get_Alert_Record')?['body/gov_agentid']",
+                ""
+              ]
+            }
+          }
+        ]
+      },
+      "actions": {
+        "Get_Agent_Details": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "$filter": "gov_agentid eq '@{outputs('Get_Alert_Record')?['body/gov_agentid']}'",
+              "$select": "gov_agentinventoryid,gov_name,gov_environmentname",
+              "$top": 1
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Set_AgentName": {
+          "type": "Compose",
+          "inputs": "@if(greater(length(outputs('Get_Agent_Details')?['body/value']), 0), first(outputs('Get_Agent_Details')?['body/value'])?['gov_name'], 'Unknown Agent')",
+          "runAfter": {
+            "Get_Agent_Details": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Set_EnvironmentName": {
+          "type": "Compose",
+          "inputs": "@if(greater(length(outputs('Get_Agent_Details')?['body/value']), 0), first(outputs('Get_Agent_Details')?['body/value'])?['gov_environmentname'], 'Unknown Environment')",
+          "runAfter": {
+            "Get_Agent_Details": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "else": {
+        "actions": {
+          "Set_AgentName_NA": {
+            "type": "Compose",
+            "inputs": "N/A",
+            "runAfter": {}
+          },
+          "Set_EnvironmentName_NA": {
+            "type": "Compose",
+            "inputs": "N/A",
+            "runAfter": {}
+          }
+        }
+      },
+      "runAfter": {
+        "Get_Alert_Record": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_AgentName_Final": {
+      "type": "Compose",
+      "inputs": "@if(not(equals(outputs('Get_Alert_Record')?['body/gov_agentid'], null)), outputs('Set_AgentName'), outputs('Set_AgentName_NA'))",
+      "runAfter": {
+        "Condition_Has_Related_Agent": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_EnvironmentName_Final": {
+      "type": "Compose",
+      "inputs": "@if(not(equals(outputs('Get_Alert_Record')?['body/gov_agentid'], null)), outputs('Set_EnvironmentName'), outputs('Set_EnvironmentName_NA'))",
+      "runAfter": {
+        "Condition_Has_Related_Agent": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_SeverityColor": {
+      "type": "Compose",
+      "inputs": "@if(equals(outputs('Get_Alert_Record')?['body/gov_severity'], 'Critical'), 'attention', if(equals(outputs('Get_Alert_Record')?['body/gov_severity'], 'High'), 'warning', if(equals(outputs('Get_Alert_Record')?['body/gov_severity'], 'Medium'), 'accent', 'good')))",
+      "runAfter": {
+        "Get_Alert_Record": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_AdaptiveCard": {
+      "type": "Compose",
+      "inputs": {
+        "type": "message",
+        "attachments": [
+          {
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "contentUrl": null,
+            "content": {
+              "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+              "type": "AdaptiveCard",
+              "version": "1.4",
+              "body": [
+                {
+                  "type": "Container",
+                  "style": "@{outputs('Compose_SeverityColor')}",
+                  "items": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Copilot Studio Governance Alert",
+                      "weight": "bolder",
+                      "size": "large",
+                      "color": "@{outputs('Compose_SeverityColor')}"
+                    }
+                  ],
+                  "bleed": true
+                },
+                {
+                  "type": "FactSet",
+                  "facts": [
+                    {
+                      "title": "Severity",
+                      "value": "@{outputs('Get_Alert_Record')?['body/gov_severity']}"
+                    },
+                    {
+                      "title": "Alert Type",
+                      "value": "@{outputs('Get_Alert_Record')?['body/gov_alerttype']}"
+                    },
+                    {
+                      "title": "Agent",
+                      "value": "@{outputs('Compose_AgentName_Final')}"
+                    },
+                    {
+                      "title": "Environment",
+                      "value": "@{outputs('Compose_EnvironmentName_Final')}"
+                    },
+                    {
+                      "title": "Time",
+                      "value": "@{formatDateTime(outputs('Get_Alert_Record')?['body/gov_createdon'], 'yyyy-MM-dd HH:mm:ss')} UTC"
+                    }
+                  ]
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "@{outputs('Get_Alert_Record')?['body/gov_name']}",
+                  "weight": "bolder",
+                  "wrap": true,
+                  "spacing": "medium"
+                },
+                {
+                  "type": "TextBlock",
+                  "text": "@{outputs('Get_Alert_Record')?['body/gov_message']}",
+                  "wrap": true,
+                  "spacing": "small"
+                }
+              ],
+              "actions": [
+                {
+                  "type": "Action.OpenUrl",
+                  "title": "View in Governance Dashboard",
+                  "url": "https://apps.powerapps.com/play/gov_CopilotStudioGovernanceDashboard?recordId=@{outputs('Get_Alert_Record')?['body/gov_alertlogid']}&table=gov_alertlog"
+                },
+                {
+                  "type": "Action.OpenUrl",
+                  "title": "View Agent Details",
+                  "url": "https://apps.powerapps.com/play/gov_CopilotStudioGovernanceDashboard?agentId=@{outputs('Get_Alert_Record')?['body/gov_agentid']}&table=gov_agentinventory"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "runAfter": {
+        "Compose_AgentName_Final": [
+          "Succeeded"
+        ],
+        "Compose_EnvironmentName_Final": [
+          "Succeeded"
+        ],
+        "Compose_SeverityColor": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_EmailBody": {
+      "type": "Compose",
+      "inputs": "<html><head><style>body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0;background-color:#f4f4f4;}table{border-collapse:collapse;width:100%;}td,th{padding:10px 15px;text-align:left;}.container{max-width:600px;margin:20px auto;background-color:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,0.1);}.header{background-color:@{if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'Critical'),'#d13438',if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'High'),'#ca5010','#0078d4'))};color:#fff;padding:20px;}.header h1{margin:0;font-size:20px;}.severity-badge{display:inline-block;padding:4px 12px;border-radius:4px;font-weight:bold;font-size:12px;color:#fff;background-color:@{if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'Critical'),'#d13438',if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'High'),'#ca5010',if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'Medium'),'#8764b8','#107c10')))};}.details{padding:20px;}.details table td{border-bottom:1px solid #edebe9;}.message{padding:15px 20px;background-color:#faf9f8;margin:10px 20px;border-radius:4px;border-left:4px solid @{if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'Critical'),'#d13438',if(equals(outputs('Get_Alert_Record')?['body/gov_severity'],'High'),'#ca5010','#0078d4'))};}.action-btn{display:inline-block;padding:10px 20px;margin:10px 20px 20px;background-color:#0078d4;color:#fff;text-decoration:none;border-radius:4px;font-weight:600;}.footer{padding:15px 20px;background-color:#faf9f8;font-size:12px;color:#605e5c;text-align:center;}</style></head><body><div class='container'><div class='header'><h1>Copilot Studio Governance Alert</h1></div><div class='details'><table><tr><td><strong>Alert</strong></td><td>@{outputs('Get_Alert_Record')?['body/gov_name']}</td></tr><tr><td><strong>Severity</strong></td><td><span class='severity-badge'>@{outputs('Get_Alert_Record')?['body/gov_severity']}</span></td></tr><tr><td><strong>Type</strong></td><td>@{outputs('Get_Alert_Record')?['body/gov_alerttype']}</td></tr><tr><td><strong>Agent</strong></td><td>@{outputs('Compose_AgentName_Final')}</td></tr><tr><td><strong>Environment</strong></td><td>@{outputs('Compose_EnvironmentName_Final')}</td></tr><tr><td><strong>Time</strong></td><td>@{formatDateTime(outputs('Get_Alert_Record')?['body/gov_createdon'], 'yyyy-MM-dd HH:mm:ss')} UTC</td></tr></table></div><div class='message'><p>@{outputs('Get_Alert_Record')?['body/gov_message']}</p></div><a href='https://apps.powerapps.com/play/gov_CopilotStudioGovernanceDashboard?recordId=@{outputs('Get_Alert_Record')?['body/gov_alertlogid']}&table=gov_alertlog' class='action-btn'>View in Governance Dashboard</a><div class='footer'><p>This alert was generated by the Copilot Studio Governance &amp; Monitoring solution.</p></div></div></body></html>",
+      "runAfter": {
+        "Compose_AgentName_Final": [
+          "Succeeded"
+        ],
+        "Compose_EnvironmentName_Final": [
+          "Succeeded"
+        ],
+        "Compose_SeverityColor": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Switch_on_Severity": {
+      "type": "Switch",
+      "expression": "@outputs('Get_Alert_Record')?['body/gov_severity']",
+      "default": {
+        "actions": {}
+      },
+      "cases": {
+        "Case_Critical": {
+          "case": "Critical",
+          "actions": {
+            "Post_Adaptive_Card_to_Teams_Critical": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('gov_TeamsWebhookURL (gov_TeamsWebhookURL)')",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": "@outputs('Compose_AdaptiveCard')"
+              },
+              "runAfter": {},
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            },
+            "Send_Email_to_Admin_Group": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@parameters('gov_AdminEmailGroup (gov_AdminEmailGroup)')",
+                  "emailMessage/Subject": "[CRITICAL] Copilot Governance Alert: @{outputs('Get_Alert_Record')?['body/gov_name']}",
+                  "emailMessage/Body": "@outputs('Compose_EmailBody')",
+                  "emailMessage/Importance": "High"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {},
+              "description": "Send email notification for critical alerts"
+            }
+          }
+        },
+        "Case_High": {
+          "case": "High",
+          "actions": {
+            "Post_Adaptive_Card_to_Teams_High": {
+              "type": "Http",
+              "inputs": {
+                "method": "POST",
+                "uri": "@parameters('gov_TeamsWebhookURL (gov_TeamsWebhookURL)')",
+                "headers": {
+                  "Content-Type": "application/json"
+                },
+                "body": "@outputs('Compose_AdaptiveCard')"
+              },
+              "runAfter": {},
+              "runtimeConfiguration": {
+                "contentTransfer": {
+                  "transferMode": "Chunked"
+                }
+              }
+            }
+          }
+        },
+        "Case_Medium": {
+          "case": "Medium",
+          "actions": {
+            "Compose_Medium_NoAction": {
+              "type": "Compose",
+              "inputs": "Medium severity alert - no notification sent. Visible in Governance Dashboard only.",
+              "runAfter": {}
+            }
+          }
+        },
+        "Case_Low": {
+          "case": "Low",
+          "actions": {
+            "Compose_Low_NoAction": {
+              "type": "Compose",
+              "inputs": "Low severity alert - no notification sent. Visible in Governance Dashboard only.",
+              "runAfter": {}
+            }
+          }
+        }
+      },
+      "runAfter": {
+        "Compose_AdaptiveCard": [
+          "Succeeded"
+        ],
+        "Compose_EmailBody": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    },
+    "shared_office365": {
+      "connectionName": "shared_office365",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+      "tier": "NotSpecified"
+    }
+  }
+}

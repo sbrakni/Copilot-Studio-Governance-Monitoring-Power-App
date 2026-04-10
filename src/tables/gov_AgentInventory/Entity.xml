@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_agentinventory</Name>
+  <EntityInfo>
+    <entity Name="gov_agentinventory">
+      <LocalizedNames>
+        <LocalizedName description="Agent Inventory" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Agent Inventories" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Tracks all Copilot Studio agents across the tenant with configuration, compliance, and metadata details." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field -->
+        <attribute PhysicalName="gov_name">
+          <Type>nvarchar</Type>
+          <Name>gov_name</Name>
+          <LogicalName>gov_name</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Agent Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Display name of the Copilot Studio agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent ID -->
+        <attribute PhysicalName="gov_agentid">
+          <Type>nvarchar</Type>
+          <Name>gov_agentid</Name>
+          <LogicalName>gov_agentid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Agent ID" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Unique identifier of the agent from Copilot Studio." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment ID -->
+        <attribute PhysicalName="gov_environmentid">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentid</Name>
+          <LogicalName>gov_environmentid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment ID" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Power Platform environment identifier where the agent resides." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment Name -->
+        <attribute PhysicalName="gov_environmentname">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentname</Name>
+          <LogicalName>gov_environmentname</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Display name of the environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment Type -->
+        <attribute PhysicalName="gov_environmenttype">
+          <Type>picklist</Type>
+          <Name>gov_environmenttype</Name>
+          <LogicalName>gov_environmenttype</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Environment Type" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Type of the Power Platform environment." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_environmenttype">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Default" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Sandbox" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Developer" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="3">
+                <labels>
+                  <label description="Production" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="4">
+                <labels>
+                  <label description="Teams" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Description -->
+        <attribute PhysicalName="gov_description">
+          <Type>ntext</Type>
+          <Name>gov_description</Name>
+          <LogicalName>gov_description</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Description" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Description of the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Instructions -->
+        <attribute PhysicalName="gov_instructions">
+          <Type>ntext</Type>
+          <Name>gov_instructions</Name>
+          <LogicalName>gov_instructions</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Instructions" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="System instructions configured for the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Orchestration Type -->
+        <attribute PhysicalName="gov_orchestrationtype">
+          <Type>picklist</Type>
+          <Name>gov_orchestrationtype</Name>
+          <LogicalName>gov_orchestrationtype</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Orchestration Type" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Orchestration model used by the agent." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_orchestrationtype">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Generative" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Classic" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Is Autonomous -->
+        <attribute PhysicalName="gov_isautonomous">
+          <Type>bit</Type>
+          <Name>gov_isautonomous</Name>
+          <LogicalName>gov_isautonomous</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Is Autonomous" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent operates autonomously." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_isautonomous">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses AI Knowledge -->
+        <attribute PhysicalName="gov_usesaiknowledge">
+          <Type>bit</Type>
+          <Name>gov_usesaiknowledge</Name>
+          <LogicalName>gov_usesaiknowledge</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses AI Knowledge" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent uses AI knowledge capabilities." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usesaiknowledge">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses Knowledge Sources -->
+        <attribute PhysicalName="gov_usesknowledgesources">
+          <Type>bit</Type>
+          <Name>gov_usesknowledgesources</Name>
+          <LogicalName>gov_usesknowledgesources</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses Knowledge Sources" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent has knowledge sources configured." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usesknowledgesources">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses Actions -->
+        <attribute PhysicalName="gov_usesactions">
+          <Type>bit</Type>
+          <Name>gov_usesactions</Name>
+          <LogicalName>gov_usesactions</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses Actions" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent invokes actions or plugins." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usesactions">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses HTTP Requests -->
+        <attribute PhysicalName="gov_useshttprequests">
+          <Type>bit</Type>
+          <Name>gov_useshttprequests</Name>
+          <LogicalName>gov_useshttprequests</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses HTTP Requests" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent makes direct HTTP requests." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_useshttprequests">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses Maker Auth -->
+        <attribute PhysicalName="gov_usesmakerauth">
+          <Type>bit</Type>
+          <Name>gov_usesmakerauth</Name>
+          <LogicalName>gov_usesmakerauth</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses Maker Auth" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the agent uses maker authentication for connectors." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usesmakerauth">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses Cloud Flow Maker Auth -->
+        <attribute PhysicalName="gov_usescloudflowmakerauth">
+          <Type>bit</Type>
+          <Name>gov_usescloudflowmakerauth</Name>
+          <LogicalName>gov_usescloudflowmakerauth</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses Cloud Flow Maker Auth" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether cloud flows use maker authentication." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usescloudflowmakerauth">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- End User Auth Type -->
+        <attribute PhysicalName="gov_enduserauthtype">
+          <Type>picklist</Type>
+          <Name>gov_enduserauthtype</Name>
+          <LogicalName>gov_enduserauthtype</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="End User Auth Type" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Authentication type required for end users." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_enduserauthtype">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="None" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Entra ID" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Manual" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Web Channel Enabled -->
+        <attribute PhysicalName="gov_webchannelenabled">
+          <Type>bit</Type>
+          <Name>gov_webchannelenabled</Name>
+          <LogicalName>gov_webchannelenabled</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Web Channel Enabled" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the web channel is enabled for the agent." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_webchannelenabled">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Uses Enhanced Search -->
+        <attribute PhysicalName="gov_usesenhancedsearch">
+          <Type>bit</Type>
+          <Name>gov_usesenhancedsearch</Name>
+          <LogicalName>gov_usesenhancedsearch</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Uses Enhanced Search" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether enhanced search is enabled." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_usesenhancedsearch">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Knowledge Sources Detail (JSON) -->
+        <attribute PhysicalName="gov_knowledgesourcesdetail">
+          <Type>ntext</Type>
+          <Name>gov_knowledgesourcesdetail</Name>
+          <LogicalName>gov_knowledgesourcesdetail</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <Format>Json</Format>
+          <DisplayNames>
+            <DisplayName description="Knowledge Sources Detail" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="JSON payload containing knowledge source configuration details." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Connector List -->
+        <attribute PhysicalName="gov_connectorlist">
+          <Type>ntext</Type>
+          <Name>gov_connectorlist</Name>
+          <LogicalName>gov_connectorlist</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Connector List" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="List of connectors used by the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Channel List -->
+        <attribute PhysicalName="gov_channellist">
+          <Type>ntext</Type>
+          <Name>gov_channellist</Name>
+          <LogicalName>gov_channellist</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Channel List" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="List of channels configured for the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Topic Count -->
+        <attribute PhysicalName="gov_topiccount">
+          <Type>int</Type>
+          <Name>gov_topiccount</Name>
+          <LogicalName>gov_topiccount</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Topic Count" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of topics configured in the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent Status -->
+        <attribute PhysicalName="gov_agentstatus">
+          <Type>picklist</Type>
+          <Name>gov_agentstatus</Name>
+          <LogicalName>gov_agentstatus</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Agent Status" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Current publication status of the agent." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_agentstatus">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Published" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Draft" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Disabled" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Agent Created By -->
+        <attribute PhysicalName="gov_agentcreatedby">
+          <Type>nvarchar</Type>
+          <Name>gov_agentcreatedby</Name>
+          <LogicalName>gov_agentcreatedby</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Agent Created By" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="User who originally created the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent Modified By -->
+        <attribute PhysicalName="gov_agentmodifiedby">
+          <Type>nvarchar</Type>
+          <Name>gov_agentmodifiedby</Name>
+          <LogicalName>gov_agentmodifiedby</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Agent Modified By" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="User who last modified the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent Created Date -->
+        <attribute PhysicalName="gov_agentcreateddate">
+          <Type>datetime</Type>
+          <Name>gov_agentcreateddate</Name>
+          <LogicalName>gov_agentcreateddate</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Agent Created Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time when the agent was created." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent Modified Date -->
+        <attribute PhysicalName="gov_agentmodifieddate">
+          <Type>datetime</Type>
+          <Name>gov_agentmodifieddate</Name>
+          <LogicalName>gov_agentmodifieddate</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Agent Modified Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time when the agent was last modified." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Last Synced -->
+        <attribute PhysicalName="gov_lastsynced">
+          <Type>datetime</Type>
+          <Name>gov_lastsynced</Name>
+          <LogicalName>gov_lastsynced</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Last Synced" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time of the last synchronization from Copilot Studio." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Compliance Status -->
+        <attribute PhysicalName="gov_compliancestatus">
+          <Type>picklist</Type>
+          <Name>gov_compliancestatus</Name>
+          <LogicalName>gov_compliancestatus</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Compliance Status" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Overall compliance status of the agent." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_compliancestatus">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Compliant" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Warning" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Non-Compliant" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Compliance Notes -->
+        <attribute PhysicalName="gov_compliancenotes">
+          <Type>ntext</Type>
+          <Name>gov_compliancenotes</Name>
+          <LogicalName>gov_compliancenotes</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Compliance Notes" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Notes regarding compliance evaluation results." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Solution Name -->
+        <attribute PhysicalName="gov_solutionname">
+          <Type>nvarchar</Type>
+          <Name>gov_solutionname</Name>
+          <LogicalName>gov_solutionname</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Solution Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Name of the solution containing the agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Owner Admin (Lookup) -->
+        <attribute PhysicalName="gov_owneradmin">
+          <Type>lookup</Type>
+          <Name>gov_owneradmin</Name>
+          <LogicalName>gov_owneradmin</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="8" name="systemuser" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Owner Admin" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Administrative owner assigned to oversee this agent." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+      </attributes>
+
+      <EntityKeys>
+        <EntityKey>
+          <Name>gov_agentid_environmentid</Name>
+          <DisplayName description="Agent ID + Environment ID" languagecode="1033" />
+          <EntityKeyAttributes>
+            <KeyAttribute>gov_agentid</KeyAttribute>
+            <KeyAttribute>gov_environmentid</KeyAttribute>
+          </EntityKeyAttributes>
+        </EntityKey>
+      </EntityKeys>
+    </entity>
+  </EntityInfo>
+</Entity>

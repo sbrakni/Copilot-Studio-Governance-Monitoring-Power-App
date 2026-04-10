@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RoleDefinitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!--
+    Security Role: GOV - Governance Viewer
+    Solution: Copilot Studio Governance & Monitoring
+    Description: Read-only access to all governance tables with limited
+                 write access to mark alerts as read and acknowledge violations.
+    Scope: Organization-level Read on all gov_ entities.
+             Write on gov_alertlog and gov_complianceviolation only.
+  -->
+  <Role name="GOV - Governance Viewer" id="{00000000-0000-0000-0000-000000000002}">
+    <LocalizedNames>
+      <LocalizedName description="GOV - Governance Viewer" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Read-only access to all Copilot Studio Governance tables. Write access granted only on Alert Log (to mark as read) and Compliance Violation (to acknowledge). No access to compliance rule management or deletion of records." languagecode="1033" />
+    </Descriptions>
+
+    <RolePrivileges>
+      <!-- ============================================================ -->
+      <!-- gov_agentinventory - Agent Inventory (Read Only)             -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_agentinventory" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_creditconsumption - Credit Consumption (Read Only)       -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_creditconsumption" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_environmentcapacity - Environment Capacity (Read Only)   -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_environmentcapacity" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_compliancerule - Compliance Rule (Read Only)             -->
+      <!-- No Write/Create/Delete - viewers cannot manage rules         -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_compliancerule" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_complianceviolation - Compliance Violation               -->
+      <!-- Read + Write (to acknowledge violations)                     -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_complianceviolation" level="Organization" />
+      <RolePrivilege name="prvWritegov_complianceviolation" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_alertlog - Alert Log                                     -->
+      <!-- Read + Write (to mark alerts as read)                        -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_alertlog" level="Organization" />
+      <RolePrivilege name="prvWritegov_alertlog" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- gov_tenantsummary - Tenant Summary (Read Only)               -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadgov_tenantsummary" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Workflow / Cloud Flow Privileges (Read Only)                 -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadWorkflow" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Environment Variable Definition - Read Only                  -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadenvironmentvariabledefinition" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Environment Variable Value - Read Only                       -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadenvironmentvariablevalue" level="Organization" />
+
+      <!-- ============================================================ -->
+      <!-- Core Platform Privileges (minimum required)                  -->
+      <!-- ============================================================ -->
+      <RolePrivilege name="prvReadUserSettings" level="Basic" />
+      <RolePrivilege name="prvWriteUserSettings" level="Basic" />
+      <RolePrivilege name="prvReadUser" level="Organization" />
+      <RolePrivilege name="prvReadRole" level="Organization" />
+      <RolePrivilege name="prvReadOrganization" level="Organization" />
+    </RolePrivileges>
+  </Role>
+</RoleDefinitions>

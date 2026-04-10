@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_creditconsumption</Name>
+  <EntityInfo>
+    <entity Name="gov_creditconsumption">
+      <LocalizedNames>
+        <LocalizedName description="Credit Consumption" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Credit Consumptions" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Tracks daily credit consumption per agent including billed and non-billable credits with feature-level breakdown." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field (auto-generated) -->
+        <attribute PhysicalName="gov_name">
+          <Type>nvarchar</Type>
+          <Name>gov_name</Name>
+          <LogicalName>gov_name</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <AutoNumberFormat>{SEQNUM:8}</AutoNumberFormat>
+          <DisplayNames>
+            <DisplayName description="Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Auto-generated record identifier." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent ID (Lookup) -->
+        <attribute PhysicalName="gov_agentid">
+          <Type>lookup</Type>
+          <Name>gov_agentid</Name>
+          <LogicalName>gov_agentid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="10000" name="gov_agentinventory" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Agent" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Reference to the agent that consumed credits." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment ID -->
+        <attribute PhysicalName="gov_environmentid">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentid</Name>
+          <LogicalName>gov_environmentid</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment ID" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Power Platform environment identifier." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Date -->
+        <attribute PhysicalName="gov_date">
+          <Type>datetime</Type>
+          <Name>gov_date</Name>
+          <LogicalName>gov_date</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <Format>DateOnly</Format>
+          <DisplayNames>
+            <DisplayName description="Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date of the credit consumption record." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Billed Credits -->
+        <attribute PhysicalName="gov_billedcredits">
+          <Type>decimal</Type>
+          <Name>gov_billedcredits</Name>
+          <LogicalName>gov_billedcredits</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Billed Credits" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of billable credits consumed." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Non-Billable Credits -->
+        <attribute PhysicalName="gov_nonbillablecredits">
+          <Type>decimal</Type>
+          <Name>gov_nonbillablecredits</Name>
+          <LogicalName>gov_nonbillablecredits</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Non-Billable Credits" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of non-billable credits consumed." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Feature Breakdown (JSON) -->
+        <attribute PhysicalName="gov_featurebreakdown">
+          <Type>ntext</Type>
+          <Name>gov_featurebreakdown</Name>
+          <LogicalName>gov_featurebreakdown</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <Format>Json</Format>
+          <DisplayNames>
+            <DisplayName description="Feature Breakdown" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="JSON breakdown of credit consumption by feature." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Product -->
+        <attribute PhysicalName="gov_product">
+          <Type>nvarchar</Type>
+          <Name>gov_product</Name>
+          <LogicalName>gov_product</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Product" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Product associated with the credit consumption." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Is Overage -->
+        <attribute PhysicalName="gov_isoverage">
+          <Type>bit</Type>
+          <Name>gov_isoverage</Name>
+          <LogicalName>gov_isoverage</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Is Overage" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether this consumption exceeds allocated capacity." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_isoverage">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.24054.199" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Entities>
+    <!-- ============================================================ -->
+    <!-- gov_AgentInventory                                           -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Agent Inventory" OriginalName="gov_AgentInventory">
+        <Attributes>
+          <Attribute PhysicalName="gov_agentinventoryid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_agentid" />
+          <Attribute PhysicalName="gov_environmentid" />
+          <Attribute PhysicalName="gov_environmentname" />
+          <Attribute PhysicalName="gov_environmenttype" />
+          <Attribute PhysicalName="gov_orchestrationtype" />
+          <Attribute PhysicalName="gov_agentstatus" />
+          <Attribute PhysicalName="gov_compliancestatus" />
+          <Attribute PhysicalName="gov_enduserauthtype" />
+          <Attribute PhysicalName="gov_isautonomous" />
+          <Attribute PhysicalName="gov_usesaiknowledge" />
+          <Attribute PhysicalName="gov_usesactions" />
+          <Attribute PhysicalName="gov_useshttprequests" />
+          <Attribute PhysicalName="gov_usesmakerauth" />
+          <Attribute PhysicalName="gov_agentcreatedby" />
+          <Attribute PhysicalName="gov_agentcreateddate" />
+          <Attribute PhysicalName="gov_agentmodifieddate" />
+          <Attribute PhysicalName="gov_topiccount" />
+          <Attribute PhysicalName="gov_knowledgesourcecount" />
+          <Attribute PhysicalName="gov_connectorcount" />
+          <Attribute PhysicalName="gov_cloudflowcount" />
+          <Attribute PhysicalName="gov_channelcount" />
+          <Attribute PhysicalName="gov_channels" />
+          <Attribute PhysicalName="gov_connectors" />
+          <Attribute PhysicalName="gov_description" />
+          <Attribute PhysicalName="gov_lastscanneddate" />
+          <Attribute PhysicalName="gov_conversationcount30d" />
+          <Attribute PhysicalName="gov_websiteurl" />
+          <Attribute PhysicalName="gov_solutionid" />
+          <Attribute PhysicalName="gov_ismanaged" />
+        </Attributes>
+      </Attribute>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_CreditConsumption                                        -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Credit Consumption" OriginalName="gov_CreditConsumption">
+        <Attributes>
+          <Attribute PhysicalName="gov_creditconsumptionid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_agentid" />
+          <Attribute PhysicalName="gov_date" />
+          <Attribute PhysicalName="gov_billedcredits" />
+          <Attribute PhysicalName="gov_nonbillablecredits" />
+          <Attribute PhysicalName="gov_featurebreakdownjson" />
+        </Attributes>
+      </Name>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_EnvironmentCapacity                                      -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Environment Capacity" OriginalName="gov_EnvironmentCapacity">
+        <Attributes>
+          <Attribute PhysicalName="gov_environmentcapacityid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_environmentid" />
+          <Attribute PhysicalName="gov_environmentname" />
+          <Attribute PhysicalName="gov_allocatedcredits" />
+          <Attribute PhysicalName="gov_consumedcreditsmtd" />
+          <Attribute PhysicalName="gov_paygcreditsmtd" />
+          <Attribute PhysicalName="gov_capacitystatus" />
+          <Attribute PhysicalName="gov_agentcount" />
+          <Attribute PhysicalName="gov_publishedagentcount" />
+          <Attribute PhysicalName="gov_paygenabled" />
+          <Attribute PhysicalName="gov_dlppolicies" />
+          <Attribute PhysicalName="gov_ismanaged" />
+        </Attributes>
+      </Name>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_ComplianceRule                                           -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Compliance Rule" OriginalName="gov_ComplianceRule">
+        <Attributes>
+          <Attribute PhysicalName="gov_complianceruleid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_ruletype" />
+          <Attribute PhysicalName="gov_severity" />
+          <Attribute PhysicalName="gov_evaluationlogic" />
+          <Attribute PhysicalName="gov_isactive" />
+          <Attribute PhysicalName="gov_autoremediation" />
+        </Attributes>
+      </Name>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_ComplianceViolation                                      -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Compliance Violation" OriginalName="gov_ComplianceViolation">
+        <Attributes>
+          <Attribute PhysicalName="gov_complianceviolationid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_agentid" />
+          <Attribute PhysicalName="gov_complianceruleid" />
+          <Attribute PhysicalName="gov_violationstatus" />
+          <Attribute PhysicalName="gov_details" />
+          <Attribute PhysicalName="gov_resolvedby" />
+          <Attribute PhysicalName="gov_resolveddate" />
+        </Attributes>
+      </Name>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_AlertLog                                                 -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Alert Log" OriginalName="gov_AlertLog">
+        <Attributes>
+          <Attribute PhysicalName="gov_alertlogid" />
+          <Attribute PhysicalName="gov_title" />
+          <Attribute PhysicalName="gov_message" />
+          <Attribute PhysicalName="gov_alerttype" />
+          <Attribute PhysicalName="gov_severity" />
+          <Attribute PhysicalName="gov_agentid" />
+          <Attribute PhysicalName="gov_isread" />
+        </Attributes>
+      </Name>
+    </Entity>
+
+    <!-- ============================================================ -->
+    <!-- gov_TenantSummary                                            -->
+    <!-- ============================================================ -->
+    <Entity>
+      <Name LocalizedName="Tenant Summary" OriginalName="gov_TenantSummary">
+        <Attributes>
+          <Attribute PhysicalName="gov_tenantsummaryid" />
+          <Attribute PhysicalName="gov_name" />
+          <Attribute PhysicalName="gov_date" />
+          <Attribute PhysicalName="gov_totalagents" />
+          <Attribute PhysicalName="gov_publishedagents" />
+          <Attribute PhysicalName="gov_autonomousagents" />
+          <Attribute PhysicalName="gov_generativeagents" />
+          <Attribute PhysicalName="gov_classicagents" />
+          <Attribute PhysicalName="gov_compliantagents" />
+          <Attribute PhysicalName="gov_warningagents" />
+          <Attribute PhysicalName="gov_noncompliantagents" />
+          <Attribute PhysicalName="gov_activeviolations" />
+          <Attribute PhysicalName="gov_compliancescore" />
+          <Attribute PhysicalName="gov_totalbilledcredits" />
+        </Attributes>
+      </Name>
+    </Entity>
+  </Entities>
+
+  <!-- ============================================================== -->
+  <!-- Workflows (Cloud Flows)                                        -->
+  <!-- ============================================================== -->
+  <Workflows>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000001}" Name="GOV - Daily Agent Inventory Sync">
+      <JsonFileName>/flows/GOV-DailyAgentInventorySync.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000002}" Name="GOV - Daily Credit Consumption Sync">
+      <JsonFileName>/flows/GOV-DailyCreditConsumptionSync.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000003}" Name="GOV - Manual Credit Report Import">
+      <JsonFileName>/flows/GOV-ManualCreditReportImport.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000004}" Name="GOV - Compliance Evaluator">
+      <JsonFileName>/flows/GOV-ComplianceEvaluator.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>1</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000005}" Name="GOV - Alert Notification Dispatcher">
+      <JsonFileName>/flows/GOV-AlertNotificationDispatcher.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000006}" Name="GOV - Weekly Governance Report">
+      <JsonFileName>/flows/GOV-WeeklyGovernanceReport.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>0</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+    <Workflow WorkflowId="{00000000-0000-0000-0000-000000000007}" Name="GOV - On-Demand Agent Deep Scan">
+      <JsonFileName>/flows/GOV-OnDemandAgentDeepScan.json</JsonFileName>
+      <Type>1</Type>
+      <Subprocess>0</Subprocess>
+      <Category>5</Category>
+      <Mode>0</Mode>
+      <Scope>4</Scope>
+      <OnDemand>1</OnDemand>
+      <TriggerOnCreate>0</TriggerOnCreate>
+      <TriggerOnDelete>0</TriggerOnDelete>
+      <AsyncAutodelete>0</AsyncAutodelete>
+      <SyncWorkflowLogOnFailure>0</SyncWorkflowLogOnFailure>
+      <StateCode>1</StateCode>
+      <StatusCode>2</StatusCode>
+      <IsTransacted>1</IsTransacted>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </Workflow>
+  </Workflows>
+
+  <!-- ============================================================== -->
+  <!-- Roles (Security Roles)                                         -->
+  <!-- ============================================================== -->
+  <Roles>
+    <Role name="GOV - Governance Admin" id="{00000000-0000-0000-0000-000000000010}">
+      <RolePrivileges>
+        <!-- Full CRUD on all gov_ tables -->
+      </RolePrivileges>
+    </Role>
+    <Role name="GOV - Governance Viewer" id="{00000000-0000-0000-0000-000000000011}">
+      <RolePrivileges>
+        <!-- Read-only with limited write on alertlog and complianceviolation -->
+      </RolePrivileges>
+    </Role>
+  </Roles>
+
+  <!-- ============================================================== -->
+  <!-- Environment Variable Definitions                               -->
+  <!-- ============================================================== -->
+  <environmentvariabledefinitions>
+    <environmentvariabledefinition SchemaName="gov_TeamsWebhookURL">
+      <DisplayName>Teams Webhook URL</DisplayName>
+      <Type>100000000</Type>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_AdminEmailGroup">
+      <DisplayName>Admin Email Group</DisplayName>
+      <Type>100000000</Type>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_SharePointSiteURL">
+      <DisplayName>SharePoint Site URL</DisplayName>
+      <Type>100000000</Type>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_CreditReportsFolderPath">
+      <DisplayName>Credit Reports Folder Path</DisplayName>
+      <Type>100000000</Type>
+      <DefaultValue>CopilotGovernance/CreditReports</DefaultValue>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_CapacityWarningThreshold">
+      <DisplayName>Capacity Warning Threshold</DisplayName>
+      <Type>100000001</Type>
+      <DefaultValue>80</DefaultValue>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_HighConsumptionThreshold">
+      <DisplayName>High Consumption Threshold</DisplayName>
+      <Type>100000001</Type>
+      <DefaultValue>1000</DefaultValue>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+    <environmentvariabledefinition SchemaName="gov_ComplianceScoreTarget">
+      <DisplayName>Compliance Score Target</DisplayName>
+      <Type>100000001</Type>
+      <DefaultValue>90</DefaultValue>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <IsCustomizable>1</IsCustomizable>
+    </environmentvariabledefinition>
+  </environmentvariabledefinitions>
+
+  <!-- ============================================================== -->
+  <!-- Canvas App                                                     -->
+  <!-- ============================================================== -->
+  <CanvasApps>
+    <CanvasApp>
+      <Name>gov_CopilotStudioGovernanceDashboard</Name>
+      <DisplayName>Copilot Studio Governance Dashboard</DisplayName>
+      <Description>Comprehensive governance and monitoring dashboard for Microsoft Copilot Studio agents across the tenant.</Description>
+      <IntroducedVersion>1.0.0.0</IntroducedVersion>
+      <AADCreatedById xsi:nil="true" />
+      <AADLastModifiedById xsi:nil="true" />
+      <AADLastPublishedById xsi:nil="true" />
+      <AppVersion>1.0.0</AppVersion>
+      <CanvasAppType>0</CanvasAppType>
+      <Status>1</Status>
+    </CanvasApp>
+  </CanvasApps>
+</ImportExportXml>

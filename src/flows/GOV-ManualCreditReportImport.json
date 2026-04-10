@@ -1,0 +1,391 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "gov_SharePointSiteURL (gov_SharePointSiteURL)": {
+      "defaultValue": "",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_SharePointSiteURL",
+        "description": "SharePoint site URL for credit report uploads"
+      }
+    },
+    "gov_CreditReportsFolderPath (gov_CreditReportsFolderPath)": {
+      "defaultValue": "/CopilotGovernance/CreditReports",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_CreditReportsFolderPath",
+        "description": "Folder path within SharePoint document library for credit report CSVs"
+      }
+    }
+  },
+  "triggers": {
+    "When_a_file_is_created_in_CreditReports_folder": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_sharepointonline",
+          "operationId": "OnNewFile",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+        },
+        "parameters": {
+          "dataset": "@parameters('gov_SharePointSiteURL (gov_SharePointSiteURL)')",
+          "folderId": "@parameters('gov_CreditReportsFolderPath (gov_CreditReportsFolderPath)')",
+          "inferContentType": true
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": 5
+      },
+      "metadata": {
+        "operationMetadataId": "gov-manual-credit-report-import-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_ImportTimestamp": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ImportTimestamp",
+            "type": "string",
+            "value": "@{utcNow()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_RowCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "RowCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ImportTimestamp": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_ErrorCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ErrorCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_RowCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_FileName": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "FileName",
+            "type": "string",
+            "value": "@triggerOutputs()?['headers/x-ms-file-name']"
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ErrorCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Get_File_Content": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_sharepointonline",
+          "operationId": "GetFileContent",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+        },
+        "parameters": {
+          "dataset": "@parameters('gov_SharePointSiteURL (gov_SharePointSiteURL)')",
+          "id": "@triggerOutputs()?['body/{Id}']",
+          "inferContentType": true
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Initialize_FileName": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_CSV_Content": {
+      "type": "Compose",
+      "inputs": "@base64ToString(body('Get_File_Content')?['$content'])",
+      "runAfter": {
+        "Get_File_Content": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_CSV_Lines": {
+      "type": "Compose",
+      "inputs": "@split(outputs('Compose_CSV_Content'), '\n')",
+      "runAfter": {
+        "Compose_CSV_Content": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_Header_Row": {
+      "type": "Compose",
+      "inputs": "@split(first(outputs('Compose_CSV_Lines')), ',')",
+      "runAfter": {
+        "Compose_CSV_Lines": [
+          "Succeeded"
+        ]
+      },
+      "description": "Expected headers: EnvironmentId,AgentId,AgentName,Date,ClassicCredits,GenerativeCredits,TotalCredits,Sessions,Messages"
+    },
+    "Compose_Data_Rows": {
+      "type": "Compose",
+      "inputs": "@skip(outputs('Compose_CSV_Lines'), 1)",
+      "runAfter": {
+        "Compose_Header_Row": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Process_CSV_Rows": {
+      "type": "Scope",
+      "actions": {
+        "Apply_to_each_CSV_row": {
+          "type": "Foreach",
+          "foreach": "@outputs('Compose_Data_Rows')",
+          "actions": {
+            "Condition_Skip_Empty_Rows": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "not": {
+                      "equals": [
+                        "@trim(items('Apply_to_each_CSV_row'))",
+                        ""
+                      ]
+                    }
+                  },
+                  {
+                    "greater": [
+                      "@length(split(items('Apply_to_each_CSV_row'), ','))",
+                      5
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Compose_Row_Fields": {
+                  "type": "Compose",
+                  "inputs": "@split(items('Apply_to_each_CSV_row'), ',')",
+                  "runAfter": {}
+                },
+                "Scope_-_Upsert_Row": {
+                  "type": "Scope",
+                  "actions": {
+                    "Upsert_Credit_Consumption_from_CSV": {
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "gov_creditconsumptions",
+                          "recordId": "@{trim(outputs('Compose_Row_Fields')[1])}_@{trim(outputs('Compose_Row_Fields')[0])}_@{trim(outputs('Compose_Row_Fields')[3])}",
+                          "item/gov_name": "@{trim(outputs('Compose_Row_Fields')[2])} - @{trim(outputs('Compose_Row_Fields')[3])}",
+                          "item/gov_agentid": "@trim(outputs('Compose_Row_Fields')[1])",
+                          "item/gov_agentname": "@trim(outputs('Compose_Row_Fields')[2])",
+                          "item/gov_environmentid": "@trim(outputs('Compose_Row_Fields')[0])",
+                          "item/gov_date": "@trim(outputs('Compose_Row_Fields')[3])",
+                          "item/gov_classiccredits": "@float(trim(outputs('Compose_Row_Fields')[4]))",
+                          "item/gov_generativecredits": "@float(trim(outputs('Compose_Row_Fields')[5]))",
+                          "item/gov_totalcredits": "@float(trim(outputs('Compose_Row_Fields')[6]))",
+                          "item/gov_sessioncount": "@if(greaterOrEquals(length(outputs('Compose_Row_Fields')), 8), int(trim(outputs('Compose_Row_Fields')[7])), 0)",
+                          "item/gov_messagecount": "@if(greaterOrEquals(length(outputs('Compose_Row_Fields')), 9), int(trim(outputs('Compose_Row_Fields')[8])), 0)",
+                          "item/gov_source": "CSV",
+                          "item/gov_lastupdated": "@variables('ImportTimestamp')"
+                        },
+                        "authentication": "@parameters('$authentication')"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "runAfter": {
+                    "Compose_Row_Fields": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Increment_RowCount": {
+                  "type": "IncrementVariable",
+                  "inputs": {
+                    "name": "RowCount",
+                    "value": 1
+                  },
+                  "runAfter": {
+                    "Scope_-_Upsert_Row": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Scope_-_Handle_Row_Error": {
+                  "type": "Scope",
+                  "actions": {
+                    "Increment_ErrorCount": {
+                      "type": "IncrementVariable",
+                      "inputs": {
+                        "name": "ErrorCount",
+                        "value": 1
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "runAfter": {
+                    "Scope_-_Upsert_Row": [
+                      "Failed"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Compose_Data_Rows": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Move_File_to_Processed": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_sharepointonline",
+          "operationId": "MoveFile",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline"
+        },
+        "parameters": {
+          "dataset": "@parameters('gov_SharePointSiteURL (gov_SharePointSiteURL)')",
+          "sourceFileId": "@triggerOutputs()?['body/{Id}']",
+          "destinationFolderPath": "@{parameters('gov_CreditReportsFolderPath (gov_CreditReportsFolderPath)')}/Processed",
+          "nameConflictBehavior": {
+            "type": "Rename"
+          }
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Scope_-_Process_CSV_Rows": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Create_Import_Success_Alert": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "CreateRecord",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_alertlogs",
+          "item/gov_name": "Credit Report Import Completed - @{variables('FileName')}",
+          "item/gov_alerttype": "ImportSuccess",
+          "item/gov_severity": "Low",
+          "item/gov_message": "Successfully imported credit consumption data from file '@{variables('FileName')}'. Rows processed: @{variables('RowCount')}. Errors: @{variables('ErrorCount')}. File moved to Processed folder.",
+          "item/gov_createdon": "@variables('ImportTimestamp')",
+          "item/gov_isresolved": true
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Move_File_to_Processed": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Handle_Import_Failure": {
+      "type": "Scope",
+      "actions": {
+        "Create_Import_Failure_Alert": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "CreateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_alertlogs",
+              "item/gov_name": "Credit Report Import Failed - @{variables('FileName')}",
+              "item/gov_alerttype": "DataSyncFailure",
+              "item/gov_severity": "High",
+              "item/gov_message": "Failed to import credit consumption data from file '@{variables('FileName')}'. The file may be malformed or contain unexpected data. Please check the file format and try again. Expected CSV format: EnvironmentId,AgentId,AgentName,Date,ClassicCredits,GenerativeCredits,TotalCredits,Sessions,Messages",
+              "item/gov_createdon": "@variables('ImportTimestamp')",
+              "item/gov_isresolved": false
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        }
+      },
+      "runAfter": {
+        "Scope_-_Process_CSV_Rows": [
+          "Failed",
+          "TimedOut"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_sharepointonline": {
+      "connectionName": "shared_sharepointonline",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "tier": "NotSpecified"
+    },
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    }
+  }
+}

@@ -1,0 +1,634 @@
+CreditScreen As screen:
+    Fill: =SurfaceGray
+
+    OnVisible: |
+        =Set(varCreditsLoading, true);
+        ClearCollect(
+            colCreditData,
+            SortByColumns(
+                Filter(
+                    gov_creditconsumptions,
+                    gov_date >= DateAdd(Today(), -varCreditPeriodDays, TimeUnit.Days)
+                ),
+                "gov_date",
+                SortOrder.Descending
+            )
+        );
+        Set(varCreditsLoading, false)
+
+    # ================================================================
+    # SIDEBAR NAVIGATION
+    # ================================================================
+    SidebarContainer_CR As container:
+        X: =0
+        Y: =0
+        Width: =240
+        Height: =Parent.Height
+        Fill: =NavyPrimary
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        PaddingTop: =0
+        PaddingBottom: =20
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        SidebarHeader_CR As container:
+            Height: =80
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =20
+            Fill: =NavyDark
+
+            AppIcon_CR As icon.Database:
+                Width: =32
+                Height: =32
+                Color: =AccentBlue
+
+            AppBrandLabel_CR As label:
+                Text: ="Copilot Studio"
+                Color: =SurfaceWhite
+                Size: =14
+                FontWeight: =FontWeight.Semibold
+                PaddingLeft: =10
+                Width: =160
+
+        SidebarSubtitle_CR As label:
+            Text: ="Governance Hub"
+            Color: =AccentBlueLight
+            Size: =10
+            PaddingLeft: =20
+            Height: =30
+
+        SidebarDivider_CR As rectangle:
+            Height: =1
+            Fill: =ColorFade(SurfaceWhite, -70%)
+
+        NavHome_CR As button:
+            Text: ="  Dashboard"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(HomeScreen, ScreenTransition.Fade)
+
+        NavAgents_CR As button:
+            Text: ="  Agent Inventory"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AgentInventoryScreen, ScreenTransition.Fade)
+
+        NavCompliance_CR As button:
+            Text: ="  Compliance"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(ComplianceScreen, ScreenTransition.Fade)
+
+        NavCredits_CR As button:
+            Text: ="  Credit Consumption"
+            Fill: =ColorFade(AccentBlue, -40%)
+            Color: =SurfaceWhite
+            BorderColor: =Color.Transparent
+            Height: =44
+            FontWeight: =FontWeight.Semibold
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+
+        NavEnvironments_CR As button:
+            Text: ="  Environments"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(EnvironmentsScreen, ScreenTransition.Fade)
+
+        NavAlerts_CR As button:
+            Text: ="  Alerts"
+            Fill: =Color.Transparent
+            Color: =ColorFade(SurfaceWhite, -20%)
+            BorderColor: =Color.Transparent
+            Height: =44
+            Size: =12
+            Align: =Align.Left
+            PaddingLeft: =20
+            HoverFill: =ColorFade(AccentBlue, -40%)
+            OnSelect: =Navigate(AlertsScreen, ScreenTransition.Fade)
+
+    # ================================================================
+    # MAIN CONTENT AREA
+    # ================================================================
+    MainContent_CR As container:
+        X: =240
+        Y: =0
+        Width: =Parent.Width - 240
+        Height: =Parent.Height
+        Fill: =SurfaceGray
+        LayoutMode: =LayoutMode.Vertical
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+
+        # ============================================================
+        # TOP BAR
+        # ============================================================
+        TopBar_CR As container:
+            Height: =60
+            Fill: =SurfaceWhite
+            LayoutMode: =LayoutMode.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            PaddingLeft: =28
+            PaddingRight: =28
+            DropShadow: =DropShadow.Light
+
+            PageTitle_CR As label:
+                Text: ="Credit Consumption"
+                Color: =TextPrimary
+                Size: =20
+                FontWeight: =FontWeight.Bold
+                Width: =280
+
+            TopBarSpacer_CR As container:
+                Width: =1
+                LayoutGrow: =1
+
+            # Period selector
+            btnPeriod30 As button:
+                Text: ="30 Days"
+                Width: =80
+                Height: =34
+                Size: =11
+                Fill: =If(varCreditPeriodDays = 30, AccentBlue, SurfaceWhite)
+                Color: =If(varCreditPeriodDays = 30, SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: |
+                    =Set(varCreditPeriodDays, 30);
+                    ClearCollect(
+                        colCreditData,
+                        SortByColumns(
+                            Filter(gov_creditconsumptions, gov_date >= DateAdd(Today(), -30, TimeUnit.Days)),
+                            "gov_date", SortOrder.Descending
+                        )
+                    )
+
+            btnPeriod60 As button:
+                Text: ="60 Days"
+                Width: =80
+                Height: =34
+                Size: =11
+                Fill: =If(varCreditPeriodDays = 60, AccentBlue, SurfaceWhite)
+                Color: =If(varCreditPeriodDays = 60, SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: |
+                    =Set(varCreditPeriodDays, 60);
+                    ClearCollect(
+                        colCreditData,
+                        SortByColumns(
+                            Filter(gov_creditconsumptions, gov_date >= DateAdd(Today(), -60, TimeUnit.Days)),
+                            "gov_date", SortOrder.Descending
+                        )
+                    )
+
+            btnPeriod90 As button:
+                Text: ="90 Days"
+                Width: =80
+                Height: =34
+                Size: =11
+                Fill: =If(varCreditPeriodDays = 90, AccentBlue, SurfaceWhite)
+                Color: =If(varCreditPeriodDays = 90, SurfaceWhite, TextSecondary)
+                BorderColor: =BorderGray
+                BorderRadius: =6
+                OnSelect: |
+                    =Set(varCreditPeriodDays, 90);
+                    ClearCollect(
+                        colCreditData,
+                        SortByColumns(
+                            Filter(gov_creditconsumptions, gov_date >= DateAdd(Today(), -90, TimeUnit.Days)),
+                            "gov_date", SortOrder.Descending
+                        )
+                    )
+
+        # ============================================================
+        # SCROLLABLE BODY
+        # ============================================================
+        ScrollableBody_CR As container:
+            LayoutMode: =LayoutMode.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            PaddingTop: =24
+            PaddingLeft: =28
+            PaddingRight: =28
+            PaddingBottom: =28
+            LayoutGrow: =1
+            OverflowY: =Overflow.Scroll
+
+            # ========================================================
+            # KPI CARDS ROW
+            # ========================================================
+            CreditKPIRow As container:
+                Height: =110
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+
+                CardTotalCreditsMTD As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblTotalCreditsTitle As label:
+                        Text: ="Total Credits MTD"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblTotalCreditsValue As label:
+                        Text: |
+                            =If(
+                                CurrentMonthCreditsUsed >= 1000,
+                                Text(Round(CurrentMonthCreditsUsed / 1000, 1)) & "K",
+                                Text(CurrentMonthCreditsUsed, "#,##0")
+                            )
+                        Color: =AccentBlue
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblTotalCreditsSub As label:
+                        Text: ="Billed credits this month"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                CardAllocated As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblAllocatedTitle As label:
+                        Text: ="Allocated Capacity"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblAllocatedValue As label:
+                        Text: =Text(CurrentMonthCreditsAllocated, "#,##0")
+                        Color: =TextPrimary
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblAllocatedSub As label:
+                        Text: ="Total across environments"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+                CardUtilization As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblUtilTitle As label:
+                        Text: ="Utilization"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblUtilValue As label:
+                        Text: =Text(CreditUtilizationPct, "0.0") & "%"
+                        Color: =CreditUtilizationColor
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    UtilBar As rectangle:
+                        Height: =6
+                        Width: =Parent.Width - 40
+                        Fill: =SurfaceGrayMedium
+                        BorderRadius: =3
+
+                    UtilBarFill As rectangle:
+                        Height: =6
+                        Width: =(Parent.Width - 40) * Min(CreditUtilizationPct, 100) / 100
+                        Fill: =CreditUtilizationColor
+                        BorderRadius: =3
+                        Y: =UtilBar.Y
+
+                CardNonBillable As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    LblNonBillTitle As label:
+                        Text: ="Non-Billable Credits"
+                        Color: =TextSecondary
+                        Size: =11
+                        Height: =20
+
+                    LblNonBillValue As label:
+                        Text: |
+                            =Text(
+                                Sum(
+                                    Filter(colCreditData,
+                                        Month(gov_date) = Month(Today()) && Year(gov_date) = Year(Today())
+                                    ),
+                                    gov_nonbillablecredits
+                                ),
+                                "#,##0"
+                            )
+                        Color: =StatusGreen
+                        Size: =28
+                        FontWeight: =FontWeight.Bold
+                        Height: =40
+
+                    LblNonBillSub As label:
+                        Text: ="Included in plan this month"
+                        Color: =TextTertiary
+                        Size: =10
+                        Height: =18
+
+            # ========================================================
+            # CONSUMPTION TREND CHART
+            # ========================================================
+            CreditChartSection As container:
+                Height: =320
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Horizontal
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =16
+
+                ChartTrendContainer As container:
+                    LayoutGrow: =2
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    ChartTrendTitle_CR As label:
+                        Text: ="Daily Credit Consumption (" & Text(varCreditPeriodDays) & " Days)"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    ChartTrendGallery As gallery.galHorizontal:
+                        Items: |
+                            =SortByColumns(
+                                colCreditData,
+                                "gov_date",
+                                SortOrder.Ascending
+                            )
+                        TemplateSize: =Max(1, (Parent.Width - 40) / CountRows(colCreditData))
+                        Height: =220
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        CreditBarBilled As rectangle:
+                            Width: =Parent.TemplateWidth - 2
+                            Height: |
+                                =With(
+                                    {
+                                        maxVal: Max(colCreditData, gov_billedcredits),
+                                        thisVal: Coalesce(ThisItem.gov_billedcredits, 0)
+                                    },
+                                    If(maxVal > 0, thisVal / maxVal * (Parent.TemplateHeight - 20), 0)
+                                )
+                            Y: =Parent.TemplateHeight - Self.Height
+                            Fill: =AccentBlue
+                            BorderRadius: =2
+
+                    ChartTrendLegend As label:
+                        Text: ="Blue bars = billed credits per day"
+                        Color: =TextTertiary
+                        Size: =9
+                        Height: =20
+
+                # Top consumers breakdown
+                TopConsumersContainer As container:
+                    LayoutGrow: =1
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+
+                    TopConsumersTitle As label:
+                        Text: ="Top Consumers"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    galTopConsumers As gallery.galVertical:
+                        Items: |
+                            =FirstN(
+                                SortByColumns(
+                                    AddColumns(
+                                        GroupBy(
+                                            colCreditData,
+                                            "gov_agentid",
+                                            "Records"
+                                        ),
+                                        "TotalBilled", Sum(Records, gov_billedcredits),
+                                        "AgentName", First(Records).gov_agentid.gov_name
+                                    ),
+                                    "TotalBilled",
+                                    SortOrder.Descending
+                                ),
+                                8
+                            )
+                        TemplateSize: =32
+                        Height: =260
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        ConsumerName As label:
+                            Text: =ThisItem.AgentName
+                            Color: =TextPrimary
+                            Size: =11
+                            Width: =Parent.TemplateWidth - 80
+                            Height: =20
+                            X: =0
+                            Y: =2
+
+                        ConsumerCredits As label:
+                            Text: =Text(ThisItem.TotalBilled, "#,##0")
+                            Color: =AccentBlue
+                            Size: =11
+                            FontWeight: =FontWeight.Semibold
+                            Width: =70
+                            Height: =20
+                            X: =Parent.TemplateWidth - 70
+                            Y: =2
+                            Align: =Align.Right
+
+                        ConsumerBarBg As rectangle:
+                            Height: =4
+                            Width: =Parent.TemplateWidth
+                            Fill: =SurfaceGrayMedium
+                            BorderRadius: =2
+                            Y: =24
+
+                        ConsumerBarFill As rectangle:
+                            Height: =4
+                            Width: |
+                                =With(
+                                    {maxC: Max(galTopConsumers.AllItems, TotalBilled)},
+                                    If(maxC > 0, Parent.TemplateWidth * ThisItem.TotalBilled / maxC, 0)
+                                )
+                            Fill: =AccentBlue
+                            BorderRadius: =2
+                            Y: =24
+
+            # ========================================================
+            # ENVIRONMENT BREAKDOWN
+            # ========================================================
+            EnvBreakdownSection As container:
+                Height: =320
+                PaddingTop: =16
+                LayoutMode: =LayoutMode.Vertical
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+
+                EnvBreakdownPanel As container:
+                    Fill: =SurfaceWhite
+                    BorderRadius: =12
+                    PaddingTop: =16
+                    PaddingLeft: =20
+                    PaddingRight: =20
+                    PaddingBottom: =16
+                    DropShadow: =DropShadow.Light
+                    LayoutMode: =LayoutMode.Vertical
+                    LayoutGrow: =1
+
+                    EnvBreakdownTitle As label:
+                        Text: ="Credit Consumption by Environment"
+                        Color: =TextPrimary
+                        Size: =14
+                        FontWeight: =FontWeight.Semibold
+                        Height: =30
+
+                    galEnvBreakdown As gallery.galVertical:
+                        Items: |
+                            =SortByColumns(
+                                AddColumns(
+                                    colEnvironments,
+                                    "UtilPct", If(gov_allocatedcredits > 0, Round(gov_consumedcreditsmtd / gov_allocatedcredits * 100, 0), 0)
+                                ),
+                                "gov_consumedcreditsmtd",
+                                SortOrder.Descending
+                            )
+                        TemplateSize: =52
+                        Height: =260
+                        Width: =Parent.Width - 40
+                        BorderColor: =Color.Transparent
+
+                        EnvRowName As label:
+                            Text: =ThisItem.gov_environmentname
+                            Color: =TextPrimary
+                            Size: =12
+                            FontWeight: =FontWeight.Semibold
+                            Width: =200
+                            Height: =20
+                            X: =0
+                            Y: =2
+
+                        EnvRowCredits As label:
+                            Text: =Text(ThisItem.gov_consumedcreditsmtd, "#,##0") & " / " & Text(ThisItem.gov_allocatedcredits, "#,##0")
+                            Color: =TextSecondary
+                            Size: =10
+                            Width: =160
+                            Height: =20
+                            X: =Parent.TemplateWidth - 160
+                            Y: =2
+                            Align: =Align.Right
+
+                        EnvRowBarBg As rectangle:
+                            Height: =10
+                            Width: =Parent.TemplateWidth
+                            Fill: =SurfaceGrayMedium
+                            BorderRadius: =5
+                            Y: =28
+
+                        EnvRowBarFill As rectangle:
+                            Height: =10
+                            Width: =Parent.TemplateWidth * Min(ThisItem.UtilPct, 100) / 100
+                            Fill: |
+                                =If(
+                                    ThisItem.UtilPct >= 100, StatusRed,
+                                    ThisItem.UtilPct >= 80, StatusYellow,
+                                    StatusGreen
+                                )
+                            BorderRadius: =5
+                            Y: =28
+
+                        EnvRowPct As label:
+                            Text: =Text(ThisItem.UtilPct) & "%"
+                            Color: |
+                                =If(
+                                    ThisItem.UtilPct >= 100, StatusRed,
+                                    ThisItem.UtilPct >= 80, StatusYellow,
+                                    StatusGreen
+                                )
+                            Size: =10
+                            FontWeight: =FontWeight.Semibold
+                            Width: =50
+                            Height: =16
+                            X: =Parent.TemplateWidth - 50
+                            Y: =38
+                            Align: =Align.Right
+
+                        EnvRowDivider As rectangle:
+                            Height: =1
+                            Width: =Parent.TemplateWidth
+                            Fill: =BorderGray
+                            Y: =Parent.TemplateHeight - 1

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_alertlog</Name>
+  <EntityInfo>
+    <entity Name="gov_alertlog">
+      <LocalizedNames>
+        <LocalizedName description="Alert Log" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Alert Logs" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Logs governance alerts for overage, compliance violations, unauthorized actions, and other monitored events." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field -->
+        <attribute PhysicalName="gov_title">
+          <Type>nvarchar</Type>
+          <Name>gov_title</Name>
+          <LogicalName>gov_title</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>300</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Title" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Title of the alert." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Alert Type -->
+        <attribute PhysicalName="gov_alerttype">
+          <Type>picklist</Type>
+          <Name>gov_alerttype</Name>
+          <LogicalName>gov_alerttype</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Alert Type" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Category of the alert." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_alerttype">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Overage" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Compliance Violation" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="New Agent" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="3">
+                <labels>
+                  <label description="Unauthorized Publish" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="4">
+                <labels>
+                  <label description="High Consumption" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Severity -->
+        <attribute PhysicalName="gov_severity">
+          <Type>picklist</Type>
+          <Name>gov_severity</Name>
+          <LogicalName>gov_severity</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Severity" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Severity level of the alert." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_severity">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Critical" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="High" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Medium" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="3">
+                <labels>
+                  <label description="Low" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Message -->
+        <attribute PhysicalName="gov_message">
+          <Type>ntext</Type>
+          <Name>gov_message</Name>
+          <LogicalName>gov_message</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Message" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Detailed alert message." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Agent ID (Lookup) -->
+        <attribute PhysicalName="gov_agentid">
+          <Type>lookup</Type>
+          <Name>gov_agentid</Name>
+          <LogicalName>gov_agentid</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <LookupTypes>
+            <LookupType id="10000" name="gov_agentinventory" />
+          </LookupTypes>
+          <DisplayNames>
+            <DisplayName description="Agent" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Reference to the agent related to this alert." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment ID -->
+        <attribute PhysicalName="gov_environmentid">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentid</Name>
+          <LogicalName>gov_environmentid</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment ID" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Power Platform environment identifier related to this alert." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Is Read -->
+        <attribute PhysicalName="gov_isread">
+          <Type>bit</Type>
+          <Name>gov_isread</Name>
+          <LogicalName>gov_isread</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Is Read" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether the alert has been read by an administrator." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_isread">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+      </attributes>
+    </entity>
+  </EntityInfo>
+</Entity>

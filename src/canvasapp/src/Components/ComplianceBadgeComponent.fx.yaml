@@ -1,0 +1,89 @@
+ComplianceBadgeComponent As component:
+    # ============================================================
+    # Compliance Badge Component - Status pill indicator
+    # Colored dot + text label for compliance status display
+    # ============================================================
+
+    CustomProperties:
+        Status As Text:
+            Default: ="Compliant"
+
+    cntBadge As GroupContainer:
+        LayoutMode: =LayoutMode.Auto
+        LayoutDirection: =LayoutDirection.Horizontal
+        Width: |
+            =Switch(
+                ComplianceBadgeComponent.Status,
+                "Compliant", 110,
+                "Warning", 96,
+                "Non-Compliant", 130,
+                110
+            )
+        Height: =28
+        Fill: |
+            =Switch(
+                ComplianceBadgeComponent.Status,
+                "Compliant", RGBA(16, 124, 16, 0.1),
+                "Warning", RGBA(255, 185, 0, 0.1),
+                "Non-Compliant", RGBA(209, 52, 56, 0.1),
+                RGBA(128, 128, 128, 0.1)
+            )
+        BorderRadius: =14
+        PaddingTop: =4
+        PaddingBottom: =4
+        PaddingLeft: =10
+        PaddingRight: =12
+        LayoutAlignItems: =LayoutAlignItems.Center
+
+        # --------------------------------------------------------
+        # Status Dot
+        # --------------------------------------------------------
+        cntStatusDot As GroupContainer:
+            Width: =10
+            Height: =10
+            Fill: |
+                =Switch(
+                    ComplianceBadgeComponent.Status,
+                    "Compliant", ColorValue("#107C10"),
+                    "Warning", ColorValue("#FFB900"),
+                    "Non-Compliant", ColorValue("#D13438"),
+                    Color.Gray
+                )
+            BorderRadius: =5
+
+        # --------------------------------------------------------
+        # Status Text
+        # --------------------------------------------------------
+        lblStatusText As Label:
+            Text: |
+                =Switch(
+                    ComplianceBadgeComponent.Status,
+                    "Compliant", "Compliant",
+                    "Warning", "Warning",
+                    "Non-Compliant", "Non-Compliant",
+                    "Unknown"
+                )
+            Width: |
+                =Switch(
+                    ComplianceBadgeComponent.Status,
+                    "Compliant", 80,
+                    "Warning", 66,
+                    "Non-Compliant", 100,
+                    80
+                )
+            Height: =20
+            Color: |
+                =Switch(
+                    ComplianceBadgeComponent.Status,
+                    "Compliant", ColorValue("#107C10"),
+                    "Warning", ColorValue("#986F0B"),
+                    "Non-Compliant", ColorValue("#D13438"),
+                    Color.Gray
+                )
+            Size: =10
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+            PaddingLeft: =6
+            PaddingRight: =0
+            VerticalAlign: =VerticalAlign.Middle

@@ -1,0 +1,249 @@
+SideNavComponent As component:
+    # ============================================================
+    # Side Navigation Component - Collapsible Sidebar
+    # Dark navy background, white text, accent blue active item
+    # ============================================================
+
+    CustomProperties:
+        ActiveScreen As Text:
+            Default: ="HomeScreen"
+        IsAdmin As Boolean:
+            Default: =false
+        UnreadAlerts As Number:
+            Default: =0
+
+    OnReset: |
+        =ClearCollect(
+            colNavItems,
+            {NavIcon: Icon.Home, Label: "Home", Screen: "HomeScreen", AdminOnly: false, SortOrder: 1},
+            {NavIcon: Icon.People, Label: "Agents", Screen: "AgentInventoryScreen", AdminOnly: false, SortOrder: 2},
+            {NavIcon: Icon.Globe, Label: "Environments", Screen: "EnvironmentScreen", AdminOnly: false, SortOrder: 3},
+            {NavIcon: Icon.Currency, Label: "Credits", Screen: "CreditAnalyticsScreen", AdminOnly: false, SortOrder: 4},
+            {NavIcon: Icon.Shield, Label: "Compliance", Screen: "ComplianceCenterScreen", AdminOnly: false, SortOrder: 5},
+            {NavIcon: Icon.Bell, Label: "Alerts", Screen: "AlertsScreen", AdminOnly: false, SortOrder: 6},
+            {NavIcon: Icon.Settings, Label: "Settings", Screen: "SettingsScreen", AdminOnly: true, SortOrder: 7}
+        )
+
+    cntSideNav As GroupContainer:
+        LayoutMode: =LayoutMode.Auto
+        LayoutDirection: =LayoutDirection.Vertical
+        Width: =If(varSideNavExpanded, 260, 68)
+        Height: =Parent.Height
+        Fill: =ColorValue("#1B2A4A")
+        PaddingTop: =0
+        PaddingBottom: =0
+        PaddingLeft: =0
+        PaddingRight: =0
+
+        # --------------------------------------------------------
+        # App Logo / Title Area
+        # --------------------------------------------------------
+        cntLogoArea As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+            Height: =64
+            Fill: =ColorValue("#0F1D33")
+            PaddingTop: =12
+            PaddingBottom: =12
+            PaddingLeft: =16
+            PaddingRight: =16
+            LayoutAlignItems: =LayoutAlignItems.Center
+
+            icnLogo As Icon:
+                Icon: =Icon.Waypoint
+                Width: =36
+                Height: =36
+                Color: =ColorValue("#0078D4")
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+
+            lblAppTitle As Label:
+                Text: =If(varSideNavExpanded, "Copilot Studio Governance Hub", "")
+                Visible: =varSideNavExpanded
+                Width: =If(varSideNavExpanded, Parent.Width - 68, 0)
+                Height: =36
+                Color: =Color.White
+                Size: =11
+                FontWeight: =FontWeight.Bold
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =8
+                PaddingRight: =0
+                VerticalAlign: =VerticalAlign.Middle
+
+        # --------------------------------------------------------
+        # Navigation Items Gallery
+        # --------------------------------------------------------
+        galNavItems As Gallery:
+            Items: |
+                =SortByColumns(
+                    Filter(
+                        colNavItems,
+                        !AdminOnly || SideNavComponent.IsAdmin
+                    ),
+                    "SortOrder",
+                    SortOrder.Ascending
+                )
+            Width: =Parent.Width
+            Height: =Parent.Height - 64 - 52
+            TemplateSize: =48
+            TemplatePadding: =2
+            Fill: =Color.Transparent
+
+            cntNavItem As GroupContainer:
+                LayoutMode: =LayoutMode.Auto
+                LayoutDirection: =LayoutDirection.Horizontal
+                Width: =Parent.Width - 8
+                Height: =44
+                X: =4
+                Fill: |
+                    =If(
+                        ThisItem.Screen = SideNavComponent.ActiveScreen,
+                        ColorValue("#0078D4"),
+                        Color.Transparent
+                    )
+                BorderRadius: =6
+                PaddingTop: =8
+                PaddingBottom: =8
+                PaddingLeft: =16
+                PaddingRight: =12
+                LayoutAlignItems: =LayoutAlignItems.Center
+                OnSelect: |
+                    =Switch(
+                        ThisItem.Screen,
+                        "HomeScreen", Navigate(HomeScreen, ScreenTransition.Fade),
+                        "AgentInventoryScreen", Navigate(AgentInventoryScreen, ScreenTransition.Fade),
+                        "EnvironmentScreen", Navigate(EnvironmentScreen, ScreenTransition.Fade),
+                        "CreditAnalyticsScreen", Navigate(CreditAnalyticsScreen, ScreenTransition.Fade),
+                        "ComplianceCenterScreen", Navigate(ComplianceCenterScreen, ScreenTransition.Fade),
+                        "AlertsScreen", Navigate(AlertsScreen, ScreenTransition.Fade),
+                        "SettingsScreen", Navigate(SettingsScreen, ScreenTransition.Fade)
+                    )
+
+                icnNavIcon As Icon:
+                    Icon: =ThisItem.NavIcon
+                    Width: =28
+                    Height: =28
+                    Color: |
+                        =If(
+                            ThisItem.Screen = SideNavComponent.ActiveScreen,
+                            Color.White,
+                            RGBA(255, 255, 255, 0.7)
+                        )
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+
+                lblNavLabel As Label:
+                    Text: =ThisItem.Label
+                    Visible: =varSideNavExpanded
+                    Width: =If(varSideNavExpanded, Parent.Width - 80, 0)
+                    Height: =28
+                    Color: |
+                        =If(
+                            ThisItem.Screen = SideNavComponent.ActiveScreen,
+                            Color.White,
+                            RGBA(255, 255, 255, 0.7)
+                        )
+                    Size: =12
+                    FontWeight: |
+                        =If(
+                            ThisItem.Screen = SideNavComponent.ActiveScreen,
+                            FontWeight.Semibold,
+                            FontWeight.Normal
+                        )
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =10
+                    PaddingRight: =0
+                    VerticalAlign: =VerticalAlign.Middle
+
+                # Unread alerts badge (only on Alerts nav item)
+                cntAlertBadge As GroupContainer:
+                    Visible: |
+                        =ThisItem.Screen = "AlertsScreen" && SideNavComponent.UnreadAlerts > 0
+                    Width: |
+                        =If(
+                            SideNavComponent.UnreadAlerts > 9,
+                            28,
+                            22
+                        )
+                    Height: =22
+                    Fill: =ColorValue("#D13438")
+                    BorderRadius: =11
+                    LayoutMode: =LayoutMode.Auto
+                    LayoutAlignItems: =LayoutAlignItems.Center
+                    LayoutJustifyContent: =LayoutJustifyContent.Center
+                    PaddingTop: =0
+                    PaddingBottom: =0
+                    PaddingLeft: =0
+                    PaddingRight: =0
+
+                    lblBadgeCount As Label:
+                        Text: |
+                            =If(
+                                SideNavComponent.UnreadAlerts > 99,
+                                "99+",
+                                Text(SideNavComponent.UnreadAlerts)
+                            )
+                        Width: =Parent.Width
+                        Height: =Parent.Height
+                        Color: =Color.White
+                        Size: =9
+                        FontWeight: =FontWeight.Bold
+                        Align: =Align.Center
+                        VerticalAlign: =VerticalAlign.Middle
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+
+        # --------------------------------------------------------
+        # Collapse / Expand Toggle
+        # --------------------------------------------------------
+        cntCollapseToggle As GroupContainer:
+            LayoutMode: =LayoutMode.Auto
+            LayoutDirection: =LayoutDirection.Horizontal
+            Width: =Parent.Width
+            Height: =52
+            Fill: =ColorValue("#0F1D33")
+            PaddingTop: =8
+            PaddingBottom: =8
+            PaddingLeft: =16
+            PaddingRight: =16
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            OnSelect: =Set(varSideNavExpanded, !varSideNavExpanded)
+
+            icnToggle As Icon:
+                Icon: |
+                    =If(
+                        varSideNavExpanded,
+                        Icon.ChevronLeft,
+                        Icon.ChevronRight
+                    )
+                Width: =28
+                Height: =28
+                Color: =RGBA(255, 255, 255, 0.7)
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =0
+                PaddingRight: =0
+                OnSelect: =Set(varSideNavExpanded, !varSideNavExpanded)
+
+            lblToggleText As Label:
+                Text: ="Collapse"
+                Visible: =varSideNavExpanded
+                Width: =If(varSideNavExpanded, Parent.Width - 68, 0)
+                Height: =28
+                Color: =RGBA(255, 255, 255, 0.7)
+                Size: =11
+                PaddingTop: =0
+                PaddingBottom: =0
+                PaddingLeft: =8
+                PaddingRight: =0
+                VerticalAlign: =VerticalAlign.Middle

@@ -1,0 +1,700 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "Recurrence_-_Daily_0200_UTC": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2025-01-01T02:00:00Z",
+        "timeZone": "UTC",
+        "schedule": {
+          "hours": [
+            "2"
+          ],
+          "minutes": [
+            "0"
+          ]
+        }
+      },
+      "metadata": {
+        "operationMetadataId": "gov-daily-agent-inventory-sync-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_SyncTimestamp": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "SyncTimestamp",
+            "type": "string",
+            "value": "@{utcNow()}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Initialize_TotalAgentCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "TotalAgentCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_SyncTimestamp": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_NewAgentCount": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "NewAgentCount",
+            "type": "integer",
+            "value": 0
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_TotalAgentCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_ActiveAgentIds": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ActiveAgentIds",
+            "type": "array",
+            "value": []
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_NewAgentCount": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Initialize_EnvironmentAgentCounts": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "EnvironmentAgentCounts",
+            "type": "object",
+            "value": {}
+          }
+        ]
+      },
+      "runAfter": {
+        "Initialize_ActiveAgentIds": [
+          "Succeeded"
+        ]
+      }
+    },
+    "List_Environments_as_Admin": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_powerplatformforadmins",
+          "operationId": "Get-AdminEnvironment",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_powerplatformforadmins"
+        },
+        "parameters": {
+          "api-version": "2021-04-01"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Initialize_EnvironmentAgentCounts": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "operationMetadataId": "list-environments-admin"
+      }
+    },
+    "Apply_to_each_environment": {
+      "type": "Foreach",
+      "foreach": "@outputs('List_Environments_as_Admin')?['body/value']",
+      "actions": {
+        "Set_EnvironmentId": {
+          "type": "Compose",
+          "inputs": "@items('Apply_to_each_environment')?['name']",
+          "runAfter": {}
+        },
+        "Set_EnvironmentDisplayName": {
+          "type": "Compose",
+          "inputs": "@items('Apply_to_each_environment')?['properties/displayName']",
+          "runAfter": {}
+        },
+        "Scope_-_Sync_Environment_Agents": {
+          "type": "Scope",
+          "actions": {
+            "List_Bots_in_Environment": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "bots",
+                  "$select": "botid,name,configuration,schemaname,language,authenticationmode,publishedon,modifiedon,createdby,ownerid,statecode,statuscode,componentstate",
+                  "$expand": "botcomponent_bot($select=botcomponentid,name,componenttype,data,schemaname)",
+                  "organization": "@outputs('Set_EnvironmentId')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Apply_to_each_bot": {
+              "type": "Foreach",
+              "foreach": "@outputs('List_Bots_in_Environment')?['body/value']",
+              "actions": {
+                "Parse_Bot_Configuration": {
+                  "type": "ParseJson",
+                  "inputs": {
+                    "content": "@if(empty(items('Apply_to_each_bot')?['configuration']), '{}', json(items('Apply_to_each_bot')?['configuration']))",
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "GenerativeActionsEnabled": {
+                          "type": "boolean"
+                        },
+                        "isSemanticSearchEnabled": {
+                          "type": "boolean"
+                        },
+                        "useModelKnowledge": {
+                          "type": "boolean"
+                        },
+                        "authenticationmode": {
+                          "type": "string"
+                        },
+                        "channels": {
+                          "type": "array"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {}
+                },
+                "Query_BotComponents_for_Bot": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "botcomponents",
+                      "$filter": "_botid_value eq '@{items('Apply_to_each_bot')?['botid']}'",
+                      "$select": "botcomponentid,name,componenttype,data,schemaname",
+                      "organization": "@outputs('Set_EnvironmentId')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Compose_KnowledgeSources": {
+                  "type": "Compose",
+                  "inputs": "@length(filter(outputs('Query_BotComponents_for_Bot')?['body/value'], item()?['componenttype'] eq 'KnowledgeSources'))",
+                  "runAfter": {
+                    "Query_BotComponents_for_Bot": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Compose_HasHttpActions": {
+                  "type": "Compose",
+                  "inputs": "@greater(length(filter(outputs('Query_BotComponents_for_Bot')?['body/value'], contains(if(equals(item()?['data'], null), '', item()?['data']), 'HttpRequestAction'))), 0)",
+                  "runAfter": {
+                    "Query_BotComponents_for_Bot": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Compose_HasAutonomousTriggers": {
+                  "type": "Compose",
+                  "inputs": "@greater(length(filter(outputs('Query_BotComponents_for_Bot')?['body/value'], item()?['componenttype'] eq 17)), 0)",
+                  "runAfter": {
+                    "Query_BotComponents_for_Bot": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Compose_TopicCount": {
+                  "type": "Compose",
+                  "inputs": "@length(filter(outputs('Query_BotComponents_for_Bot')?['body/value'], or(item()?['componenttype'] eq 'Topic', item()?['componenttype'] eq 2)))",
+                  "runAfter": {
+                    "Query_BotComponents_for_Bot": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Compose_ConnectorCount": {
+                  "type": "Compose",
+                  "inputs": "@length(filter(outputs('Query_BotComponents_for_Bot')?['body/value'], contains(if(equals(item()?['data'], null), '', item()?['data']), 'connectorId')))",
+                  "runAfter": {
+                    "Query_BotComponents_for_Bot": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Query_Linked_CloudFlows": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "ListRecords",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "processes",
+                      "$filter": "_regardingobjectid_value eq '@{items('Apply_to_each_bot')?['botid']}' and category eq 5",
+                      "$select": "workflowid,name,clientdata",
+                      "organization": "@outputs('Set_EnvironmentId')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Compose_HasMakerAuthFlows": {
+                  "type": "Compose",
+                  "inputs": "@greater(length(filter(outputs('Query_Linked_CloudFlows')?['body/value'], contains(if(equals(item()?['clientdata'], null), '', item()?['clientdata']), '\"authenticationType\":\"MakerAuth\"'))), 0)",
+                  "runAfter": {
+                    "Query_Linked_CloudFlows": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Determine_AuthType": {
+                  "type": "Compose",
+                  "inputs": "@if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'GenericOauth2'), 'OAuth2', if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'MicrosoftEntraId'), 'EntraID', if(equals(body('Parse_Bot_Configuration')?['authenticationmode'], 'MicrosoftEntraIdWithSSO'), 'EntraID_SSO', 'NoAuth')))",
+                  "runAfter": {
+                    "Parse_Bot_Configuration": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Determine_RiskLevel": {
+                  "type": "Compose",
+                  "inputs": "@if(and(equals(outputs('Determine_AuthType'), 'NoAuth'), or(equals(outputs('Compose_HasHttpActions'), true), equals(outputs('Compose_HasAutonomousTriggers'), true))), 'Critical', if(or(equals(outputs('Determine_AuthType'), 'NoAuth'), equals(outputs('Compose_HasMakerAuthFlows'), true)), 'High', if(or(equals(outputs('Compose_HasHttpActions'), true), greater(outputs('Compose_KnowledgeSources'), 0)), 'Medium', 'Low')))",
+                  "runAfter": {
+                    "Determine_AuthType": [
+                      "Succeeded"
+                    ],
+                    "Compose_HasHttpActions": [
+                      "Succeeded"
+                    ],
+                    "Compose_HasAutonomousTriggers": [
+                      "Succeeded"
+                    ],
+                    "Compose_KnowledgeSources": [
+                      "Succeeded"
+                    ],
+                    "Compose_HasMakerAuthFlows": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Upsert_Agent_Inventory": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "gov_agentinventories",
+                      "recordId": "@{items('Apply_to_each_bot')?['botid']}",
+                      "item/gov_agentid": "@items('Apply_to_each_bot')?['botid']",
+                      "item/gov_name": "@items('Apply_to_each_bot')?['name']",
+                      "item/gov_environmentid": "@outputs('Set_EnvironmentId')",
+                      "item/gov_environmentname": "@outputs('Set_EnvironmentDisplayName')",
+                      "item/gov_schemaname": "@items('Apply_to_each_bot')?['schemaname']",
+                      "item/gov_language": "@items('Apply_to_each_bot')?['language']",
+                      "item/gov_enduserauthtype": "@outputs('Determine_AuthType')",
+                      "item/gov_generativeactionsenabled": "@body('Parse_Bot_Configuration')?['GenerativeActionsEnabled']",
+                      "item/gov_semanticsearchenabled": "@body('Parse_Bot_Configuration')?['isSemanticSearchEnabled']",
+                      "item/gov_usemodelknowledge": "@body('Parse_Bot_Configuration')?['useModelKnowledge']",
+                      "item/gov_hashttpactions": "@outputs('Compose_HasHttpActions')",
+                      "item/gov_hasautonomoustriggers": "@outputs('Compose_HasAutonomousTriggers')",
+                      "item/gov_hasmakerauth": "@outputs('Compose_HasMakerAuthFlows')",
+                      "item/gov_knowledgesourcecount": "@outputs('Compose_KnowledgeSources')",
+                      "item/gov_topiccount": "@outputs('Compose_TopicCount')",
+                      "item/gov_connectorcount": "@outputs('Compose_ConnectorCount')",
+                      "item/gov_cloudflowcount": "@length(outputs('Query_Linked_CloudFlows')?['body/value'])",
+                      "item/gov_risklevel": "@outputs('Determine_RiskLevel')",
+                      "item/gov_publishedon": "@items('Apply_to_each_bot')?['publishedon']",
+                      "item/gov_modifiedon": "@items('Apply_to_each_bot')?['modifiedon']",
+                      "item/gov_ownerid": "@items('Apply_to_each_bot')?['ownerid']",
+                      "item/gov_status": "@if(equals(items('Apply_to_each_bot')?['statecode'], 0), 'Active', 'Disabled')",
+                      "item/gov_lastsyncdate": "@variables('SyncTimestamp')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Determine_RiskLevel": [
+                      "Succeeded"
+                    ],
+                    "Compose_TopicCount": [
+                      "Succeeded"
+                    ],
+                    "Compose_ConnectorCount": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Append_ActiveAgentId": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "ActiveAgentIds",
+                    "value": "@{items('Apply_to_each_bot')?['botid']}_@{outputs('Set_EnvironmentId')}"
+                  },
+                  "runAfter": {
+                    "Upsert_Agent_Inventory": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Increment_TotalAgentCount": {
+                  "type": "IncrementVariable",
+                  "inputs": {
+                    "name": "TotalAgentCount",
+                    "value": 1
+                  },
+                  "runAfter": {
+                    "Upsert_Agent_Inventory": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {
+                "List_Bots_in_Environment": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Upsert_Environment_Capacity_AgentCount": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_environmentcapacities",
+                  "recordId": "@outputs('Set_EnvironmentId')",
+                  "item/gov_environmentid": "@outputs('Set_EnvironmentId')",
+                  "item/gov_environmentname": "@outputs('Set_EnvironmentDisplayName')",
+                  "item/gov_totalagents": "@length(outputs('List_Bots_in_Environment')?['body/value'])",
+                  "item/gov_lastupdated": "@variables('SyncTimestamp')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Apply_to_each_bot": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Set_EnvironmentId": [
+              "Succeeded"
+            ],
+            "Set_EnvironmentDisplayName": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Scope_-_Handle_Environment_Error": {
+          "type": "Scope",
+          "actions": {
+            "Create_SyncError_Alert": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "gov_alertlogs",
+                  "item/gov_name": "Agent Inventory Sync Error - @{outputs('Set_EnvironmentDisplayName')}",
+                  "item/gov_alerttype": "DataSyncFailure",
+                  "item/gov_severity": "High",
+                  "item/gov_message": "Failed to sync agent inventory for environment @{outputs('Set_EnvironmentDisplayName')} (@{outputs('Set_EnvironmentId')}). Error: @{result('Scope_-_Sync_Environment_Agents')?[0]?['error']?['message']}",
+                  "item/gov_environmentid": "@outputs('Set_EnvironmentId')",
+                  "item/gov_createdon": "@variables('SyncTimestamp')"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "Scope_-_Sync_Environment_Agents": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "List_Environments_as_Admin": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Mark_Disabled_Agents": {
+      "type": "Scope",
+      "actions": {
+        "List_All_Active_Agents_In_Inventory": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "$filter": "gov_status eq 'Active'",
+              "$select": "gov_agentinventoryid,gov_agentid,gov_environmentid,gov_name"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Apply_to_each_existing_agent": {
+          "type": "Foreach",
+          "foreach": "@outputs('List_All_Active_Agents_In_Inventory')?['body/value']",
+          "actions": {
+            "Check_If_Agent_Still_Active": {
+              "type": "If",
+              "expression": {
+                "not": {
+                  "contains": [
+                    "@variables('ActiveAgentIds')",
+                    "@{items('Apply_to_each_existing_agent')?['gov_agentid']}_@{items('Apply_to_each_existing_agent')?['gov_environmentid']}"
+                  ]
+                }
+              },
+              "actions": {
+                "Mark_Agent_As_Disabled": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "gov_agentinventories",
+                      "recordId": "@items('Apply_to_each_existing_agent')?['gov_agentinventoryid']",
+                      "item/gov_status": "Disabled",
+                      "item/gov_lastsyncdate": "@variables('SyncTimestamp')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {}
+            }
+          },
+          "runAfter": {
+            "List_All_Active_Agents_In_Inventory": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Apply_to_each_environment": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Call_Compliance_Evaluator": {
+      "type": "Workflow",
+      "inputs": {
+        "host": {
+          "workflowReferenceName": "GOV-ComplianceEvaluator"
+        },
+        "body": {
+          "EvaluationScope": "All",
+          "TriggerSource": "DailyAgentInventorySync"
+        }
+      },
+      "runAfter": {
+        "Scope_-_Mark_Disabled_Agents": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Scope_-_Upsert_Tenant_Summary": {
+      "type": "Scope",
+      "actions": {
+        "Query_Active_Agent_Count": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_agentinventories",
+              "$filter": "gov_status eq 'Active'",
+              "$select": "gov_agentinventoryid",
+              "$count": true
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Query_Open_Violations": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_complianceviolations",
+              "$filter": "gov_status eq 'Open'",
+              "$select": "gov_complianceviolationid",
+              "$count": true
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Query_Critical_Violations": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_complianceviolations",
+              "$filter": "gov_status eq 'Open' and gov_severity eq 'Critical'",
+              "$select": "gov_complianceviolationid",
+              "$count": true
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {}
+        },
+        "Compute_ComplianceScore": {
+          "type": "Compose",
+          "inputs": "@if(equals(outputs('Query_Active_Agent_Count')?['body/@odata.count'], 0), 100, mul(div(sub(outputs('Query_Active_Agent_Count')?['body/@odata.count'], outputs('Query_Open_Violations')?['body/@odata.count']), outputs('Query_Active_Agent_Count')?['body/@odata.count']), 100))",
+          "runAfter": {
+            "Query_Active_Agent_Count": [
+              "Succeeded"
+            ],
+            "Query_Open_Violations": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Query_Environment_Count": {
+          "type": "Compose",
+          "inputs": "@length(outputs('List_Environments_as_Admin')?['body/value'])",
+          "runAfter": {}
+        },
+        "Upsert_Tenant_Summary": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "UpdateRecord",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "entityName": "gov_tenantsummaries",
+              "recordId": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+              "item/gov_name": "Tenant Summary - @{formatDateTime(utcNow(), 'yyyy-MM-dd')}",
+              "item/gov_date": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+              "item/gov_totalagents": "@outputs('Query_Active_Agent_Count')?['body/@odata.count']",
+              "item/gov_totalenvironments": "@outputs('Query_Environment_Count')",
+              "item/gov_openviolations": "@outputs('Query_Open_Violations')?['body/@odata.count']",
+              "item/gov_criticalviolations": "@outputs('Query_Critical_Violations')?['body/@odata.count']",
+              "item/gov_compliancescore": "@outputs('Compute_ComplianceScore')",
+              "item/gov_newagentstoday": "@variables('NewAgentCount')",
+              "item/gov_lastupdated": "@variables('SyncTimestamp')"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Compute_ComplianceScore": [
+              "Succeeded"
+            ],
+            "Query_Critical_Violations": [
+              "Succeeded"
+            ],
+            "Query_Environment_Count": [
+              "Succeeded"
+            ]
+          }
+        }
+      },
+      "runAfter": {
+        "Call_Compliance_Evaluator": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_powerplatformforadmins": {
+      "connectionName": "shared_powerplatformforadmins",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_powerplatformforadmins",
+      "tier": "NotSpecified"
+    },
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    }
+  }
+}

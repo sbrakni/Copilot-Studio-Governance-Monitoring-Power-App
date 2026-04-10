@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_environmentcapacity</Name>
+  <EntityInfo>
+    <entity Name="gov_environmentcapacity">
+      <LocalizedNames>
+        <LocalizedName description="Environment Capacity" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Environment Capacities" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Tracks credit allocation, consumption, and capacity status per Power Platform environment." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field -->
+        <attribute PhysicalName="gov_environmentname">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentname</Name>
+          <LogicalName>gov_environmentname</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Display name of the Power Platform environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Environment ID -->
+        <attribute PhysicalName="gov_environmentid">
+          <Type>nvarchar</Type>
+          <Name>gov_environmentid</Name>
+          <LogicalName>gov_environmentid</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>100</MaxLength>
+          <DisplayNames>
+            <DisplayName description="Environment ID" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Unique identifier of the Power Platform environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Allocated Credits -->
+        <attribute PhysicalName="gov_allocatedcredits">
+          <Type>int</Type>
+          <Name>gov_allocatedcredits</Name>
+          <LogicalName>gov_allocatedcredits</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Allocated Credits" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total credits allocated to this environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Consumed Credits MTD -->
+        <attribute PhysicalName="gov_consumedcreditsmtd">
+          <Type>decimal</Type>
+          <Name>gov_consumedcreditsmtd</Name>
+          <LogicalName>gov_consumedcreditsmtd</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Consumed Credits MTD" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Credits consumed month-to-date in this environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- PAYG Enabled -->
+        <attribute PhysicalName="gov_paygenabled">
+          <Type>bit</Type>
+          <Name>gov_paygenabled</Name>
+          <LogicalName>gov_paygenabled</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="PAYG Enabled" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether pay-as-you-go billing is enabled." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_paygenabled">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- PAYG Credits MTD -->
+        <attribute PhysicalName="gov_paygcreditsmtd">
+          <Type>decimal</Type>
+          <Name>gov_paygcreditsmtd</Name>
+          <LogicalName>gov_paygcreditsmtd</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="PAYG Credits MTD" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Pay-as-you-go credits consumed month-to-date." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Capacity Status -->
+        <attribute PhysicalName="gov_capacitystatus">
+          <Type>picklist</Type>
+          <Name>gov_capacitystatus</Name>
+          <LogicalName>gov_capacitystatus</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Capacity Status" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Current capacity utilization status of the environment." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_capacitystatus">
+            <OptionSetType>Picklist</OptionSetType>
+            <IsGlobal>false</IsGlobal>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="Within Capacity" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Near Limit" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="2">
+                <labels>
+                  <label description="Overage" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- Agent Count -->
+        <attribute PhysicalName="gov_agentcount">
+          <Type>int</Type>
+          <Name>gov_agentcount</Name>
+          <LogicalName>gov_agentcount</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Agent Count" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total number of agents in this environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Published Agent Count -->
+        <attribute PhysicalName="gov_publishedagentcount">
+          <Type>int</Type>
+          <Name>gov_publishedagentcount</Name>
+          <LogicalName>gov_publishedagentcount</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Published Agent Count" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of published agents in this environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Last Synced -->
+        <attribute PhysicalName="gov_lastsynced">
+          <Type>datetime</Type>
+          <Name>gov_lastsynced</Name>
+          <LogicalName>gov_lastsynced</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Format>DateAndTime</Format>
+          <DisplayNames>
+            <DisplayName description="Last Synced" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date and time of the last synchronization." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Is Managed -->
+        <attribute PhysicalName="gov_ismanaged">
+          <Type>bit</Type>
+          <Name>gov_ismanaged</Name>
+          <LogicalName>gov_ismanaged</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <DisplayNames>
+            <DisplayName description="Is Managed" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Indicates whether this environment is managed." languagecode="1033" />
+          </Descriptions>
+          <optionset Name="gov_ismanaged">
+            <OptionSetType>Boolean</OptionSetType>
+            <options>
+              <option value="0">
+                <labels>
+                  <label description="No" languagecode="1033" />
+                </labels>
+              </option>
+              <option value="1">
+                <labels>
+                  <label description="Yes" languagecode="1033" />
+                </labels>
+              </option>
+            </options>
+          </optionset>
+        </attribute>
+
+        <!-- DLP Policies -->
+        <attribute PhysicalName="gov_dlppolicies">
+          <Type>ntext</Type>
+          <Name>gov_dlppolicies</Name>
+          <LogicalName>gov_dlppolicies</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MaxLength>1048576</MaxLength>
+          <DisplayNames>
+            <DisplayName description="DLP Policies" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Data loss prevention policies applied to this environment." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+      </attributes>
+
+      <EntityKeys>
+        <EntityKey>
+          <Name>gov_environmentid_key</Name>
+          <DisplayName description="Environment ID" languagecode="1033" />
+          <EntityKeyAttributes>
+            <KeyAttribute>gov_environmentid</KeyAttribute>
+          </EntityKeyAttributes>
+        </EntityKey>
+      </EntityKeys>
+    </entity>
+  </EntityInfo>
+</Entity>

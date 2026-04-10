@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Name>gov_tenantsummary</Name>
+  <EntityInfo>
+    <entity Name="gov_tenantsummary">
+      <LocalizedNames>
+        <LocalizedName description="Tenant Summary" languagecode="1033" />
+      </LocalizedNames>
+      <LocalizedCollectionNames>
+        <LocalizedCollectionName description="Tenant Summaries" languagecode="1033" />
+      </LocalizedCollectionNames>
+      <Descriptions>
+        <Description description="Daily tenant-level aggregation of agent counts, credit consumption, and compliance metrics." languagecode="1033" />
+      </Descriptions>
+      <attributes>
+        <!-- Primary Field (auto-generated) -->
+        <attribute PhysicalName="gov_name">
+          <Type>nvarchar</Type>
+          <Name>gov_name</Name>
+          <LogicalName>gov_name</LogicalName>
+          <IsPrimaryName>1</IsPrimaryName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <MaxLength>200</MaxLength>
+          <AutoNumberFormat>{SEQNUM:8}</AutoNumberFormat>
+          <DisplayNames>
+            <DisplayName description="Name" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Auto-generated record identifier." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Date -->
+        <attribute PhysicalName="gov_date">
+          <Type>datetime</Type>
+          <Name>gov_date</Name>
+          <LogicalName>gov_date</LogicalName>
+          <RequiredLevel>ApplicationRequired</RequiredLevel>
+          <Format>DateOnly</Format>
+          <DisplayNames>
+            <DisplayName description="Date" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Date of the tenant summary snapshot." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Total Agents -->
+        <attribute PhysicalName="gov_totalagents">
+          <Type>int</Type>
+          <Name>gov_totalagents</Name>
+          <LogicalName>gov_totalagents</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Total Agents" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total number of agents across the tenant." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Published Agents -->
+        <attribute PhysicalName="gov_publishedagents">
+          <Type>int</Type>
+          <Name>gov_publishedagents</Name>
+          <LogicalName>gov_publishedagents</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Published Agents" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of agents in published state." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Autonomous Agents -->
+        <attribute PhysicalName="gov_autonomousagents">
+          <Type>int</Type>
+          <Name>gov_autonomousagents</Name>
+          <LogicalName>gov_autonomousagents</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Autonomous Agents" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of agents configured for autonomous operation." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Gen AI Agents -->
+        <attribute PhysicalName="gov_genaiagents">
+          <Type>int</Type>
+          <Name>gov_genaiagents</Name>
+          <LogicalName>gov_genaiagents</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Gen AI Agents" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of agents using generative AI orchestration." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Total Environments -->
+        <attribute PhysicalName="gov_totalenvironments">
+          <Type>int</Type>
+          <Name>gov_totalenvironments</Name>
+          <LogicalName>gov_totalenvironments</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Total Environments" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total number of Power Platform environments in the tenant." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Total Billed Credits -->
+        <attribute PhysicalName="gov_totalbilledcredits">
+          <Type>decimal</Type>
+          <Name>gov_totalbilledcredits</Name>
+          <LogicalName>gov_totalbilledcredits</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Total Billed Credits" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total billable credits consumed across the tenant." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Total PAYG Credits -->
+        <attribute PhysicalName="gov_totalpaygcredits">
+          <Type>decimal</Type>
+          <Name>gov_totalpaygcredits</Name>
+          <LogicalName>gov_totalpaygcredits</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Total PAYG Credits" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total pay-as-you-go credits consumed across the tenant." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Prepaid Total -->
+        <attribute PhysicalName="gov_prepaidtotal">
+          <Type>int</Type>
+          <Name>gov_prepaidtotal</Name>
+          <LogicalName>gov_prepaidtotal</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Prepaid Total" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Total prepaid credit allocation for the tenant." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Prepaid Consumed -->
+        <attribute PhysicalName="gov_prepaidconsumed">
+          <Type>decimal</Type>
+          <Name>gov_prepaidconsumed</Name>
+          <LogicalName>gov_prepaidconsumed</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>-100000000000</MinValue>
+          <MaxValue>100000000000</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Prepaid Consumed" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Prepaid credits consumed to date." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Compliance Score -->
+        <attribute PhysicalName="gov_compliancescore">
+          <Type>decimal</Type>
+          <Name>gov_compliancescore</Name>
+          <LogicalName>gov_compliancescore</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <Precision>2</Precision>
+          <MinValue>0</MinValue>
+          <MaxValue>100</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Compliance Score" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Overall compliance score for the tenant as a percentage." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+
+        <!-- Active Violations -->
+        <attribute PhysicalName="gov_activeviolations">
+          <Type>int</Type>
+          <Name>gov_activeviolations</Name>
+          <LogicalName>gov_activeviolations</LogicalName>
+          <RequiredLevel>None</RequiredLevel>
+          <MinValue>-2147483648</MinValue>
+          <MaxValue>2147483647</MaxValue>
+          <DisplayNames>
+            <DisplayName description="Active Violations" languagecode="1033" />
+          </DisplayNames>
+          <Descriptions>
+            <Description description="Number of currently active compliance violations." languagecode="1033" />
+          </Descriptions>
+        </attribute>
+      </attributes>
+
+      <EntityKeys>
+        <EntityKey>
+          <Name>gov_date_key</Name>
+          <DisplayName description="Date" languagecode="1033" />
+          <EntityKeyAttributes>
+            <KeyAttribute>gov_date</KeyAttribute>
+          </EntityKeyAttributes>
+        </EntityKey>
+      </EntityKeys>
+    </entity>
+  </EntityInfo>
+</Entity>

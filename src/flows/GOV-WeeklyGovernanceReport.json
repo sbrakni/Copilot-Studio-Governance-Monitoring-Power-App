@@ -1,0 +1,398 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "gov_AdminEmailGroup (gov_AdminEmailGroup)": {
+      "defaultValue": "",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_AdminEmailGroup",
+        "description": "Email distribution list for weekly governance reports"
+      }
+    },
+    "gov_ComplianceScoreTarget (gov_ComplianceScoreTarget)": {
+      "defaultValue": "95",
+      "type": "String",
+      "metadata": {
+        "schemaName": "gov_ComplianceScoreTarget",
+        "description": "Target compliance score percentage"
+      }
+    }
+  },
+  "triggers": {
+    "Recurrence_-_Weekly_Monday_0800_UTC": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Week",
+        "interval": 1,
+        "startTime": "2025-01-06T08:00:00Z",
+        "timeZone": "UTC",
+        "schedule": {
+          "weekDays": [
+            "Monday"
+          ],
+          "hours": [
+            "8"
+          ],
+          "minutes": [
+            "0"
+          ]
+        }
+      },
+      "metadata": {
+        "operationMetadataId": "gov-weekly-governance-report-trigger"
+      }
+    }
+  },
+  "actions": {
+    "Initialize_ReportDate": {
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "ReportDate",
+            "type": "string",
+            "value": "@{formatDateTime(utcNow(), 'yyyy-MM-dd')}"
+          }
+        ]
+      },
+      "runAfter": {}
+    },
+    "Compose_WeekStart": {
+      "type": "Compose",
+      "inputs": "@formatDateTime(addDays(utcNow(), -7), 'yyyy-MM-dd')",
+      "runAfter": {
+        "Initialize_ReportDate": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_WeekEnd": {
+      "type": "Compose",
+      "inputs": "@formatDateTime(utcNow(), 'yyyy-MM-dd')",
+      "runAfter": {
+        "Initialize_ReportDate": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Query_Current_Tenant_Summary": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_tenantsummaries",
+          "$filter": "gov_date ge @{outputs('Compose_WeekStart')} and gov_date le @{outputs('Compose_WeekEnd')}",
+          "$select": "gov_tenantsummaryid,gov_date,gov_totalagents,gov_totalenvironments,gov_openviolations,gov_criticalviolations,gov_compliancescore,gov_newagentstoday",
+          "$orderby": "gov_date desc",
+          "$top": 7
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekStart": [
+          "Succeeded"
+        ],
+        "Compose_WeekEnd": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Query_Previous_Week_Summary": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_tenantsummaries",
+          "$filter": "gov_date ge @{formatDateTime(addDays(utcNow(), -14), 'yyyy-MM-dd')} and gov_date lt @{outputs('Compose_WeekStart')}",
+          "$select": "gov_totalagents,gov_compliancescore",
+          "$orderby": "gov_date desc",
+          "$top": 1
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekStart": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Query_Open_Violations": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_complianceviolations",
+          "$filter": "gov_status eq 'Open'",
+          "$select": "gov_complianceviolationid,gov_name,gov_agentname,gov_environmentname,gov_rulename,gov_severity,gov_message,gov_detectedon,gov_category",
+          "$orderby": "gov_severity asc,gov_detectedon desc",
+          "$top": 50
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekEnd": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Query_New_Violations_This_Week": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_complianceviolations",
+          "$filter": "gov_detectedon ge @{outputs('Compose_WeekStart')}",
+          "$select": "gov_complianceviolationid,gov_name,gov_agentname,gov_environmentname,gov_rulename,gov_severity,gov_message,gov_detectedon",
+          "$orderby": "gov_severity asc,gov_detectedon desc"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekStart": [
+          "Succeeded"
+        ]
+      }
+    },
+    "FetchXML_Weekly_Credit_Consumption": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_creditconsumptions",
+          "fetchXml": "<fetch aggregate='true' top='10'><entity name='gov_creditconsumption'><attribute name='gov_totalcredits' alias='total_credits' aggregate='sum'/><attribute name='gov_sessioncount' alias='total_sessions' aggregate='sum'/><attribute name='gov_agentid' alias='agent_id' groupby='true'/><attribute name='gov_agentname' alias='agent_name' groupby='true'/><attribute name='gov_environmentid' alias='env_id' groupby='true'/><filter><condition attribute='gov_date' operator='on-or-after' value='@{outputs('Compose_WeekStart')}'/><condition attribute='gov_date' operator='on-or-before' value='@{outputs('Compose_WeekEnd')}'/></filter><order alias='total_credits' descending='true'/></entity></fetch>"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekStart": [
+          "Succeeded"
+        ],
+        "Compose_WeekEnd": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Query_Environments_Approaching_Capacity": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "ListRecords",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_environmentcapacities",
+          "$filter": "gov_allocatedcredits gt 0",
+          "$select": "gov_environmentid,gov_environmentname,gov_consumedcredits,gov_allocatedcredits,gov_totalagents"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_WeekEnd": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Filter_Over80Percent_Environments": {
+      "type": "Query",
+      "inputs": {
+        "from": "@outputs('Query_Environments_Approaching_Capacity')?['body/value']",
+        "where": "@greaterOrEquals(mul(div(float(item()?['gov_consumedcredits']), float(item()?['gov_allocatedcredits'])), 100), 80)"
+      },
+      "runAfter": {
+        "Query_Environments_Approaching_Capacity": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_LatestSummary": {
+      "type": "Compose",
+      "inputs": "@first(outputs('Query_Current_Tenant_Summary')?['body/value'])",
+      "runAfter": {
+        "Query_Current_Tenant_Summary": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_PreviousSummary": {
+      "type": "Compose",
+      "inputs": "@first(outputs('Query_Previous_Week_Summary')?['body/value'])",
+      "runAfter": {
+        "Query_Previous_Week_Summary": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_NewAgentsThisWeek": {
+      "type": "Compose",
+      "inputs": "@sub(if(equals(outputs('Compose_LatestSummary')?['gov_totalagents'], null), 0, outputs('Compose_LatestSummary')?['gov_totalagents']), if(equals(outputs('Compose_PreviousSummary')?['gov_totalagents'], null), 0, outputs('Compose_PreviousSummary')?['gov_totalagents']))",
+      "runAfter": {
+        "Compose_LatestSummary": [
+          "Succeeded"
+        ],
+        "Compose_PreviousSummary": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_ComplianceScoreDelta": {
+      "type": "Compose",
+      "inputs": "@sub(if(equals(outputs('Compose_LatestSummary')?['gov_compliancescore'], null), 0, outputs('Compose_LatestSummary')?['gov_compliancescore']), if(equals(outputs('Compose_PreviousSummary')?['gov_compliancescore'], null), 0, outputs('Compose_PreviousSummary')?['gov_compliancescore']))",
+      "runAfter": {
+        "Compose_LatestSummary": [
+          "Succeeded"
+        ],
+        "Compose_PreviousSummary": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_ViolationRows_HTML": {
+      "type": "Select",
+      "inputs": {
+        "from": "@outputs('Query_New_Violations_This_Week')?['body/value']",
+        "select": "<tr><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'><span style='display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;color:#fff;background-color:@{if(equals(item()?['gov_severity'],'Critical'),'#d13438',if(equals(item()?['gov_severity'],'High'),'#ca5010',if(equals(item()?['gov_severity'],'Medium'),'#8764b8','#107c10')))};'>@{item()?['gov_severity']}</span></td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['gov_agentname']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['gov_environmentname']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['gov_rulename']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['gov_message']}</td></tr>"
+      },
+      "runAfter": {
+        "Query_New_Violations_This_Week": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_TopAgents_HTML": {
+      "type": "Select",
+      "inputs": {
+        "from": "@outputs('FetchXML_Weekly_Credit_Consumption')?['body/value']",
+        "select": "<tr><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['agent_name']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['env_id']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'>@{item()?['total_credits']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'>@{item()?['total_sessions']}</td></tr>"
+      },
+      "runAfter": {
+        "FetchXML_Weekly_Credit_Consumption": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_CapacityRows_HTML": {
+      "type": "Select",
+      "inputs": {
+        "from": "@body('Filter_Over80Percent_Environments')",
+        "select": "<tr><td style='padding:8px 12px;border-bottom:1px solid #edebe9;'>@{item()?['gov_environmentname']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'>@{item()?['gov_consumedcredits']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'>@{item()?['gov_allocatedcredits']}</td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'><span style='color:@{if(greaterOrEquals(mul(div(float(item()?['gov_consumedcredits']),float(item()?['gov_allocatedcredits'])),100),95),'#d13438','#ca5010')};font-weight:bold;'>@{mul(div(float(item()?['gov_consumedcredits']),float(item()?['gov_allocatedcredits'])),100)}%</span></td><td style='padding:8px 12px;border-bottom:1px solid #edebe9;text-align:right;'>@{item()?['gov_totalagents']}</td></tr>"
+      },
+      "runAfter": {
+        "Filter_Over80Percent_Environments": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Compose_Full_Report_HTML": {
+      "type": "Compose",
+      "inputs": "<html><head><style>body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0;background-color:#f4f4f4;color:#323130;}table{border-collapse:collapse;width:100%;}.container{max-width:800px;margin:20px auto;background-color:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,0.1);}.header{background-color:#0078d4;color:#fff;padding:24px 30px;}.header h1{margin:0 0 4px;font-size:24px;}.header p{margin:0;opacity:0.9;font-size:14px;}.section{padding:20px 30px;}.section h2{color:#0078d4;font-size:18px;border-bottom:2px solid #0078d4;padding-bottom:8px;margin-top:24px;}.kpi-grid{display:flex;gap:15px;flex-wrap:wrap;margin:15px 0;}.kpi-card{flex:1;min-width:120px;background-color:#faf9f8;border-radius:6px;padding:15px;text-align:center;border-left:4px solid #0078d4;}.kpi-card .value{font-size:28px;font-weight:bold;color:#323130;}.kpi-card .label{font-size:12px;color:#605e5c;margin-top:4px;}.kpi-card .delta{font-size:12px;margin-top:2px;}.delta-positive{color:#107c10;}.delta-negative{color:#d13438;}.data-table{width:100%;border-collapse:collapse;margin:10px 0;}.data-table th{background-color:#f3f2f1;padding:10px 12px;text-align:left;font-size:12px;text-transform:uppercase;color:#605e5c;border-bottom:2px solid #edebe9;}.data-table td{padding:8px 12px;border-bottom:1px solid #edebe9;font-size:13px;}.empty-state{padding:20px;text-align:center;color:#a19f9d;font-style:italic;}.footer{padding:15px 30px;background-color:#faf9f8;font-size:12px;color:#605e5c;text-align:center;border-top:1px solid #edebe9;}.score-indicator{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;}</style></head><body><div class='container'><div class='header'><h1>Weekly Copilot Studio Governance Report</h1><p>Report period: @{outputs('Compose_WeekStart')} to @{outputs('Compose_WeekEnd')}</p></div><div class='section'><h2>Executive Summary</h2><div class='kpi-grid'><div class='kpi-card'><div class='value'>@{if(equals(outputs('Compose_LatestSummary')?['gov_totalagents'],null),'0',outputs('Compose_LatestSummary')?['gov_totalagents'])}</div><div class='label'>Total Agents</div><div class='delta @{if(greaterOrEquals(outputs('Compose_NewAgentsThisWeek'),0),'delta-positive','delta-negative')}'>@{if(greaterOrEquals(outputs('Compose_NewAgentsThisWeek'),0),'+','')}@{outputs('Compose_NewAgentsThisWeek')} this week</div></div><div class='kpi-card' style='border-left-color:@{if(greaterOrEquals(if(equals(outputs('Compose_LatestSummary')?['gov_compliancescore'],null),0,outputs('Compose_LatestSummary')?['gov_compliancescore']),int(parameters('gov_ComplianceScoreTarget (gov_ComplianceScoreTarget)'))),'#107c10','#d13438')};'><div class='value'>@{if(equals(outputs('Compose_LatestSummary')?['gov_compliancescore'],null),'N/A',concat(outputs('Compose_LatestSummary')?['gov_compliancescore'],'%'))}</div><div class='label'>Compliance Score</div><div class='delta @{if(greaterOrEquals(outputs('Compose_ComplianceScoreDelta'),0),'delta-positive','delta-negative')}'>@{if(greaterOrEquals(outputs('Compose_ComplianceScoreDelta'),0),'+','')}@{outputs('Compose_ComplianceScoreDelta')}% vs last week</div></div><div class='kpi-card' style='border-left-color:@{if(greater(if(equals(outputs('Compose_LatestSummary')?['gov_openviolations'],null),0,outputs('Compose_LatestSummary')?['gov_openviolations']),0),'#ca5010','#107c10')};'><div class='value'>@{if(equals(outputs('Compose_LatestSummary')?['gov_openviolations'],null),'0',outputs('Compose_LatestSummary')?['gov_openviolations'])}</div><div class='label'>Open Violations</div></div><div class='kpi-card' style='border-left-color:@{if(greater(if(equals(outputs('Compose_LatestSummary')?['gov_criticalviolations'],null),0,outputs('Compose_LatestSummary')?['gov_criticalviolations']),0),'#d13438','#107c10')};'><div class='value'>@{if(equals(outputs('Compose_LatestSummary')?['gov_criticalviolations'],null),'0',outputs('Compose_LatestSummary')?['gov_criticalviolations'])}</div><div class='label'>Critical Violations</div></div><div class='kpi-card'><div class='value'>@{if(equals(outputs('Compose_LatestSummary')?['gov_totalenvironments'],null),'0',outputs('Compose_LatestSummary')?['gov_totalenvironments'])}</div><div class='label'>Environments</div></div></div><h2>New Compliance Violations This Week</h2>@{if(equals(length(outputs('Query_New_Violations_This_Week')?['body/value']),0),'<div class=\"empty-state\">No new compliance violations detected this week.</div>',concat('<table class=\"data-table\"><thead><tr><th>Severity</th><th>Agent</th><th>Environment</th><th>Rule</th><th>Details</th></tr></thead><tbody>',join(body('Compose_ViolationRows_HTML'),''),'</tbody></table>'))}<h2>Top 10 Agents by Credit Consumption</h2>@{if(equals(length(outputs('FetchXML_Weekly_Credit_Consumption')?['body/value']),0),'<div class=\"empty-state\">No credit consumption data available for this period.</div>',concat('<table class=\"data-table\"><thead><tr><th>Agent</th><th>Environment</th><th style=\"text-align:right;\">Credits Used</th><th style=\"text-align:right;\">Sessions</th></tr></thead><tbody>',join(body('Compose_TopAgents_HTML'),''),'</tbody></table>'))}<h2>Environments Approaching Capacity (&gt;80%)</h2>@{if(equals(length(body('Filter_Over80Percent_Environments')),0),'<div class=\"empty-state\">No environments are currently approaching their capacity limits.</div>',concat('<table class=\"data-table\"><thead><tr><th>Environment</th><th style=\"text-align:right;\">Consumed</th><th style=\"text-align:right;\">Allocated</th><th style=\"text-align:right;\">Utilization</th><th style=\"text-align:right;\">Agents</th></tr></thead><tbody>',join(body('Compose_CapacityRows_HTML'),''),'</tbody></table>'))}</div><div class='footer'><p>Generated by Copilot Studio Governance &amp; Monitoring Solution | @{formatDateTime(utcNow(), 'yyyy-MM-dd HH:mm:ss')} UTC</p><p><a href='https://apps.powerapps.com/play/gov_CopilotStudioGovernanceDashboard' style='color:#0078d4;'>Open Governance Dashboard</a></p></div></div></body></html>",
+      "runAfter": {
+        "Compose_ViolationRows_HTML": [
+          "Succeeded"
+        ],
+        "Compose_TopAgents_HTML": [
+          "Succeeded"
+        ],
+        "Compose_CapacityRows_HTML": [
+          "Succeeded"
+        ],
+        "Compose_NewAgentsThisWeek": [
+          "Succeeded"
+        ],
+        "Compose_ComplianceScoreDelta": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Send_Weekly_Report_Email": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_office365",
+          "operationId": "SendEmailV2",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+        },
+        "parameters": {
+          "emailMessage/To": "@parameters('gov_AdminEmailGroup (gov_AdminEmailGroup)')",
+          "emailMessage/Subject": "Weekly Copilot Studio Governance Report - @{outputs('Compose_WeekStart')} to @{outputs('Compose_WeekEnd')}",
+          "emailMessage/Body": "@outputs('Compose_Full_Report_HTML')",
+          "emailMessage/Importance": "Normal"
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Compose_Full_Report_HTML": [
+          "Succeeded"
+        ]
+      }
+    },
+    "Create_Report_Sent_Alert": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "host": {
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "CreateRecord",
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+          "entityName": "gov_alertlogs",
+          "item/gov_name": "Weekly Governance Report Sent - @{variables('ReportDate')}",
+          "item/gov_alerttype": "ReportGenerated",
+          "item/gov_severity": "Low",
+          "item/gov_message": "Weekly governance report for period @{outputs('Compose_WeekStart')} to @{outputs('Compose_WeekEnd')} was successfully generated and sent to @{parameters('gov_AdminEmailGroup (gov_AdminEmailGroup)')}. Total agents: @{if(equals(outputs('Compose_LatestSummary')?['gov_totalagents'],null),'0',outputs('Compose_LatestSummary')?['gov_totalagents'])}. Compliance score: @{if(equals(outputs('Compose_LatestSummary')?['gov_compliancescore'],null),'N/A',concat(outputs('Compose_LatestSummary')?['gov_compliancescore'],'%'))}. Open violations: @{if(equals(outputs('Compose_LatestSummary')?['gov_openviolations'],null),'0',outputs('Compose_LatestSummary')?['gov_openviolations'])}.",
+          "item/gov_createdon": "@{utcNow()}",
+          "item/gov_isresolved": true
+        },
+        "authentication": "@parameters('$authentication')"
+      },
+      "runAfter": {
+        "Send_Weekly_Report_Email": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "connectionReferences": {
+    "shared_commondataserviceforapps": {
+      "connectionName": "shared_commondataserviceforapps",
+      "source": "Embedded",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "tier": "NotSpecified"
+    },
+    "shared_office365": {
+      "connectionName": "shared_office365",
+      "source": "Invoker",
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365",
+      "tier": "NotSpecified"
+    }
+  }
+}

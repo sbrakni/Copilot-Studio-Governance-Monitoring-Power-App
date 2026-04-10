@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EnvironmentVariables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!--
+    Environment Variables for Copilot Studio Governance & Monitoring Solution
+    Publisher Prefix: gov
+    These variables configure alert destinations, file storage paths,
+    and governance threshold values used by cloud flows and the canvas app.
+  -->
+
+  <!-- ============================================================ -->
+  <!-- gov_TeamsWebhookURL                                           -->
+  <!-- Microsoft Teams incoming webhook for alert notifications      -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_TeamsWebhookURL</SchemaName>
+    <DisplayName languagecode="1033">Teams Webhook URL</DisplayName>
+    <Description languagecode="1033">Microsoft Teams incoming webhook URL for alert notifications. Used by the Send Alert Notifications flow to post governance alerts and compliance warnings to a Teams channel.</Description>
+    <Type>String</Type>
+    <DefaultValue xsi:nil="true" />
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_AdminEmailGroup                                           -->
+  <!-- Email distribution list for governance alerts                 -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_AdminEmailGroup</SchemaName>
+    <DisplayName languagecode="1033">Admin Email Group</DisplayName>
+    <Description languagecode="1033">Email distribution list for governance alerts and reports. Critical and high-severity alerts are emailed to this group in addition to Teams notifications.</Description>
+    <Type>String</Type>
+    <DefaultValue xsi:nil="true" />
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_SharePointSiteURL                                         -->
+  <!-- SharePoint site URL for credit report file uploads            -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_SharePointSiteURL</SchemaName>
+    <DisplayName languagecode="1033">SharePoint Site URL</DisplayName>
+    <Description languagecode="1033">SharePoint site URL for credit report file uploads. The Sync Credit Consumption flow reads CSV files from this site to import billing data into Dataverse.</Description>
+    <Type>String</Type>
+    <DefaultValue xsi:nil="true" />
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_CreditReportsFolderPath                                   -->
+  <!-- SharePoint folder path for credit report CSV files            -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_CreditReportsFolderPath</SchemaName>
+    <DisplayName languagecode="1033">Credit Reports Folder Path</DisplayName>
+    <Description languagecode="1033">SharePoint folder path for credit report CSV files. Relative to the SharePoint site document library root. The Sync Credit Consumption flow monitors this folder for new CSV uploads.</Description>
+    <Type>String</Type>
+    <DefaultValue>CopilotGovernance/CreditReports</DefaultValue>
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_CapacityWarningThreshold                                  -->
+  <!-- Percentage threshold for capacity warning alerts              -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_CapacityWarningThreshold</SchemaName>
+    <DisplayName languagecode="1033">Capacity Warning Threshold</DisplayName>
+    <Description languagecode="1033">Percentage threshold for capacity warning alerts. When an environment's credit utilization reaches this percentage, a warning alert is generated. Value should be between 0 and 100.</Description>
+    <Type>Number</Type>
+    <DefaultValue>80</DefaultValue>
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_HighConsumptionThreshold                                  -->
+  <!-- Daily credit threshold for high consumption alerts            -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_HighConsumptionThreshold</SchemaName>
+    <DisplayName languagecode="1033">High Consumption Threshold</DisplayName>
+    <Description languagecode="1033">Daily credit threshold for high consumption alerts. When a single agent consumes more than this number of credits in a single day, a high-consumption alert is triggered.</Description>
+    <Type>Number</Type>
+    <DefaultValue>1000</DefaultValue>
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+  <!-- ============================================================ -->
+  <!-- gov_ComplianceScoreTarget                                     -->
+  <!-- Target compliance score percentage                            -->
+  <!-- ============================================================ -->
+  <EnvironmentVariableDefinition>
+    <SchemaName>gov_ComplianceScoreTarget</SchemaName>
+    <DisplayName languagecode="1033">Compliance Score Target</DisplayName>
+    <Description languagecode="1033">Target compliance score percentage. The governance dashboard displays compliance health relative to this target. Environments or the tenant falling below this score are flagged for review.</Description>
+    <Type>Number</Type>
+    <DefaultValue>90</DefaultValue>
+    <IsRequired>false</IsRequired>
+    <EnvironmentVariableValues />
+  </EnvironmentVariableDefinition>
+
+</EnvironmentVariables>
